@@ -59,6 +59,13 @@ def href(from_lang, to_lang, page, frag=''):
     return p + (('#' + frag) if frag else '')
 
 
+SLOGAN = ('Train the Mind.', 'Elevate the Game.')
+
+
+def slogan(cls):
+    return f'<span class="slogan {cls}" dir="ltr" lang="en"><span>{e(SLOGAN[0])}</span> <em>{e(SLOGAN[1])}</em></span>'
+
+
 def ext(url, inner, cls=''):
     c = f' class="{cls}"' if cls else ''
     return f'<a{c} href="{a(url)}" target="_blank" rel="noopener">{inner}</a>'
@@ -111,7 +118,7 @@ def header(lang, page):
         f'<a href="{href(lang, lang, p)}"{" aria-current=page" if p == page else ""}>{e(nav[p])}{icon("arrow", "flip")}</a>' for p in NAV)
     return f'''<a class="skip" href="#main">{e(ui['skip'])}</a>
 <header class="hdr"><div class="wrap">
-<a class="brand" href="{href(lang, lang, 'index')}" aria-label="NARGO MIND — {a(nav['index'])}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a>
+<a class="brand" href="{href(lang, lang, 'index')}" aria-label="NARGO MIND — {a(nav['index'])}">{MARK}<span class="bw"><b dir="ltr">NARGO <span>MIND</span></b>{slogan('hdr-slogan')}</span></a>
 <nav class="nav" aria-label="Main">{links}</nav>
 <div class="hdr-end">
 <div class="lang"><button type="button" aria-expanded="false" aria-haspopup="true" aria-label="{a(ui['lang'])}">{icon('globe')}<span>{LANG_NAMES[lang][1]}</span></button><ul>{langs}</ul></div>
@@ -120,7 +127,7 @@ def header(lang, page):
 </div></div></header>
 <div class="drawer" id="drawer" inert>
 <button class="drawer-close" type="button" aria-label="{a(ui['close'])}">{icon('close')}</button>
-<nav aria-label="Mobile">{dlinks}</nav>
+{slogan('drawer-slogan')}<nav aria-label="Mobile">{dlinks}</nav>
 <div class="row">{ext(WA, icon('chat') + e(ui['wa']), 'btn btn-p')}</div>
 </div>
 '''
@@ -136,7 +143,7 @@ def footer(lang):
             f'<li>{ext(IG, e(ch["ig"]))}</li><li>{ext(LI, e(ch["li"]))}</li>')
     return f'''<footer class="ftr"><div class="wrap">
 <div class="ftr-top">
-<div><a class="brand" href="{href(lang, lang, 'index')}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a><p>{e(f['blurb'])}</p></div>
+<div><a class="brand" href="{href(lang, lang, 'index')}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a><p>{e(f['blurb'])}</p>{slogan('ftr-slogan')}</div>
 <div><h4>{e(f['h_acad'])}</h4><ul>{acad}</ul></div>
 <div><h4>{e(f['h_prog'])}</h4><ul>{prog}</ul></div>
 <div><h4>{e(f['h_conn'])}</h4><ul>{conn}</ul></div>

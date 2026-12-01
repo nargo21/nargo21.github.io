@@ -82,7 +82,7 @@ p{margin:0}
 .menu-btn i{display:grid;gap:4px;width:18px}
 .menu-btn i b{height:2px;background:currentColor;border-radius:2px;transition:transform .3s var(--ease),opacity .2s}
 .hdr-cta{display:inline-flex}
-@media (max-width:1120px){
+@media (max-width:1240px){
   .nav,.hdr-cta{display:none}
   .menu-btn{display:inline-flex}
   .hdr-end{margin-inline-start:auto}
@@ -399,3 +399,14 @@ a:hover .more svg{transform:translateX(4px)}
 .ch .copy{position:relative;z-index:1}
 
 @media (max-width:480px){.menu-btn .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.menu-btn{padding:0 13px}.hdr .wrap{gap:12px}.brand b{font-size:17px}.lang>button{padding:0 10px}}
+
+/* brand slogan */
+.bw{display:flex;flex-direction:column;gap:6px}
+.slogan{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:500;color:var(--mute);white-space:nowrap}
+.slogan em{font-style:normal;color:var(--lime)}
+.hdr-slogan{font-size:13px;line-height:1;letter-spacing:.01em}
+.drawer-slogan{display:block;font-size:clamp(20px,5vw,26px);font-weight:600;color:var(--ink);margin-bottom:18px;white-space:normal}
+.ftr-slogan{display:block;margin-top:22px;font-size:clamp(20px,2vw,24px);font-weight:600;color:var(--ink);white-space:normal}
+@media (max-width:560px){.hdr-slogan{display:none}}
+.slogan>span,.slogan em{white-space:nowrap}
+[dir=rtl] .drawer-slogan,[dir=rtl] .ftr-slogan{text-align:right}

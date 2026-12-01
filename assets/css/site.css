@@ -410,3 +410,10 @@ a:hover .more svg{transform:translateX(4px)}
 @media (max-width:560px){.hdr-slogan{display:none}}
 .slogan>span,.slogan em{white-space:nowrap}
 [dir=rtl] .drawer-slogan,[dir=rtl] .ftr-slogan{text-align:right}
+.hero-slogan>span{display:block}
+.hero-slogan em{display:block;font-style:normal;color:var(--lime)}
+[dir=rtl] .hero-slogan{text-align:right}
+.hero-top .hero-title{grid-column:1/-1}
+.hero-slogan{font-size:clamp(40px,7vw,100px)}
+@media (min-width:700px){.hero-slogan>span,.hero-slogan em{white-space:nowrap}}
+.hero-top .hero-title+div .lead{margin-top:0}

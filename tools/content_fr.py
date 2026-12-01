@@ -69,7 +69,6 @@ C = {
   'cta_h': 'Prêt à entraîner la partie de votre jeu que personne ne voit ?',
   'cta_p': 'Dites-nous où vous en êtes et ce que vous voulez travailler. Nous vous répondrons avec la prochaine étape.',
 },
-'note': ('Du coaching, pas une thérapie.', 'NARGO MIND propose un coaching de performance attentif au bien-être. Ce n’est ni un diagnostic psychologique ni un traitement médical, et aucun résultat ne peut être garanti. Si vous avez besoin d’un soutien clinique, adressez-vous à un professionnel de santé qualifié.'),
 'programs': {
   'label': 'Programmes', 'h1': 'Des programmes construits autour du joueur',
   'lead': 'Tous les programmes se déroulent en ligne, en direct, et s’adaptent à la personne ou à l’équipe. Chacun a sa propre durée, que nous confirmons avec vous avant de commencer.',
@@ -176,7 +175,6 @@ C = {
     'Nous privilégions les approches les mieux soutenues dans le sport (habiletés psychologiques, imagerie, pleine conscience et acceptation, réévaluation de la pression en défi, routines) et les adaptons à l’esport.',
     'Nous traitons le sommeil, le mouvement et l’équilibre comme des éléments de la performance, pas comme des extras.',
     'Nous fixons les objectifs ensemble et les revoyons, car dans un domaine jeune, ce qui marche pour un joueur doit être vérifié, pas supposé.',
-    'Nous ne promettons jamais de résultats, et nous orientons vers des professionnels de santé quand le coaching n’est pas le bon soutien.',
   ],
   'refs_h': 'Références',
 },
@@ -188,7 +186,7 @@ C = {
             'Le nom vient du surnom du fondateur, Nargo. MIND, c’est le travail lui-même : la préparation, la concentration et le sang-froid qui font basculer les matchs serrés.'],
   'values_label': 'Nos engagements', 'values_h2': 'Quatre engagements',
   'values': [('focus', 'Clarté', 'Des outils simples, des objectifs clairs, un langage direct.'), ('heart', 'Attention', 'La personne passe avant le joueur.'),
-             ('check', 'Honnêteté', 'Pas de promesses ni de garanties, des limites claires.'), ('practice', 'Exigence', 'Un travail concret, affiné séance après séance.')],
+             ('check', 'Honnêteté', 'Pas d’esbroufe, des objectifs clairs, un discours franc.'), ('practice', 'Exigence', 'Un travail concret, affiné séance après séance.')],
   'coach_label': 'Nos coachs', 'coach_h2': 'Une équipe de coachs se constitue',
   'coach_p': 'Nous formons une équipe de coachs qui partagent notre méthode et nos standards. Leurs profils apparaîtront ici bientôt.',
   'coach_slot': 'Profil de coach', 'coach_soon': 'Bientôt',
@@ -197,13 +195,10 @@ C = {
 'faq': {
   'label': 'FAQ', 'h1': 'Vos questions, nos réponses', 'lead': 'Si votre question n’y figure pas, envoyez-nous un message.',
   'items': [
-    ('Est-ce une thérapie ?', 'Non. NARGO MIND propose un coaching de performance attentif au bien-être. Ce n’est ni un diagnostic psychologique ni un traitement médical. Si vous avez besoin d’un soutien clinique, nous vous encouragerons à consulter un professionnel de santé qualifié.'),
     ('Faut-il jouer à un jeu en particulier ?', 'Non. Les compétences mentales comme la concentration, le sang-froid et la communication s’appliquent à tous les jeux. Nous apprenons le contexte de votre jeu et de votre rôle, puis entraînons ce qu’il y a dessous.'),
     ('Comment se déroulent les séances ?', 'Toutes les séances ont lieu en ligne et en direct, pour que vous puissiez rejoindre depuis votre lieu d’entraînement.'),
     ('Combien de temps dure un programme ?', 'Chaque programme a sa propre durée. Nous confirmons la durée et le plan avec vous avant de commencer.'),
     ('Avec qui travaillez-vous ?', 'Avec des joueurs compétitifs, des équipes et clubs, des sélections nationales et des académies qui forment des joueurs.'),
-    ('Pouvez-vous garantir des résultats ?', 'Personne ne peut le faire honnêtement. Nous fixons ensemble des objectifs clairs, vous donnons des outils pratiques et faisons régulièrement le point.'),
-    ('Et si je traverse une période difficile sur le plan mental ?', 'Le coaching ne remplace pas une prise en charge professionnelle. Si vous traversez une période difficile, adressez-vous à un professionnel de santé qualifié ou aux services de soutien locaux.'),
     ('Comment commencer ?', 'Envoyez-nous un message par WhatsApp, e-mail ou Instagram. Dites-nous qui vous êtes et ce que vous voulez travailler, et nous organiserons un premier échange.'),
   ],
 },
@@ -222,7 +217,6 @@ C = {
 'footer': {
   'blurb': 'NARGO MIND est une académie en ligne de performance mentale en esport, au service des joueurs, équipes, sélections nationales et académies.',
   'h_acad': 'L’académie', 'h_prog': 'Programmes', 'h_conn': 'Contact',
-  'note': 'Du coaching, pas une thérapie. Aucun résultat ne peut être garanti.',
   'rights': 'Tous droits réservés.',
 },
 }

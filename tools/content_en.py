@@ -69,7 +69,6 @@ C = {
   'cta_h': 'Ready to train the part of your game nobody sees?',
   'cta_p': 'Tell us where you are and what you want to work on. We’ll reply with the next step.',
 },
-'note': ('Coaching, not therapy.', 'NARGO MIND offers performance coaching with care for wellbeing. It is not psychological diagnosis or medical treatment, and no result can be guaranteed. If you need clinical support, please speak with a qualified health professional.'),
 'programs': {
   'label': 'Programs', 'h1': 'Programs built around the player',
   'lead': 'Every program is online, live and shaped to the person or team in front of us. Each one runs on its own timeline, which we confirm with you before you start.',
@@ -176,7 +175,6 @@ C = {
     'We lean on the approaches with the most support in sport (skills training, imagery, mindfulness and acceptance, challenge reappraisal, routines) and adapt them to esports.',
     'We treat sleep, movement and balance as part of performance, not extras.',
     'We set goals together and review them, because in a young field what works for one player has to be checked, not assumed.',
-    'We never promise results, and we point people to health professionals when coaching isn’t the right support.',
   ],
   'refs_h': 'References',
 },
@@ -188,7 +186,7 @@ C = {
             'The name comes from the founder’s nickname, Nargo. MIND is the work itself: the preparation, focus and composure that decide close games.'],
   'values_label': 'What we stand for', 'values_h2': 'Four commitments',
   'values': [('focus', 'Clarity', 'Simple tools, clear goals, plain language.'), ('heart', 'Care', 'The person comes before the player.'),
-             ('check', 'Honesty', 'No hype, no guarantees, clear limits.'), ('practice', 'Craft', 'Practical work, refined session after session.')],
+             ('check', 'Honesty', 'No hype, clear goals, straight talk.'), ('practice', 'Craft', 'Practical work, refined session after session.')],
   'coach_label': 'Our coaches', 'coach_h2': 'A coaching team is forming',
   'coach_p': 'We’re building a team of coaches who share our method and standards. Their profiles will appear here soon.',
   'coach_slot': 'Coach profile', 'coach_soon': 'Coming soon',
@@ -197,13 +195,10 @@ C = {
 'faq': {
   'label': 'FAQ', 'h1': 'Questions, answered', 'lead': 'If your question isn’t here, send us a message.',
   'items': [
-    ('Is this therapy?', 'No. NARGO MIND offers performance coaching with care for wellbeing. It is not psychological diagnosis or medical treatment. If you need clinical support, we’ll encourage you to speak with a qualified health professional.'),
     ('Do I need to play a specific game?', 'No. Mental skills such as focus, composure and communication apply across titles. We learn the context of your game and role, then train the skills underneath.'),
     ('How are sessions delivered?', 'All sessions are online and live, so you can join from wherever you train.'),
     ('How long does a program last?', 'Each program has its own length. We confirm the duration and the plan with you before you start.'),
     ('Who do you work with?', 'Competitive players, teams and clubs, national teams, and academies that develop players.'),
-    ('Can you guarantee results?', 'No one honestly can. We set clear goals together, give you practical tools and review progress regularly.'),
-    ('What if I’m struggling with my mental health?', 'Coaching is not a substitute for professional care. If you’re struggling, please reach out to a qualified health professional or local support services.'),
     ('How do I get started?', 'Send us a message by WhatsApp, email or Instagram. Tell us who you are and what you’d like to work on, and we’ll arrange a first conversation.'),
   ],
 },
@@ -222,7 +217,6 @@ C = {
 'footer': {
   'blurb': 'NARGO MIND is an online academy for mental performance in esports, working with players, teams, national teams and academies.',
   'h_acad': 'Academy', 'h_prog': 'Programs', 'h_conn': 'Connect',
-  'note': 'Coaching, not therapy. No result can be guaranteed.',
   'rights': 'All rights reserved.',
 },
 }

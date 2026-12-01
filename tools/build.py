@@ -1,5 +1,5 @@
 """Builds the NARGO MIND static site: EN at root, AR (RTL) in /ar, FR in /fr."""
-import html, os, sys
+import hashlib, html, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from art import icon, MARK, AUD_ART, PAGE_ART
 from content_en import C as EN
@@ -62,6 +62,11 @@ def href(from_lang, to_lang, page, frag=''):
 SLOGAN = ('Train the Mind.', 'Elevate the Game.')
 
 
+def ver(rel):
+    with open(os.path.join(OUT, rel), 'rb') as fh:
+        return hashlib.sha1(fh.read()).hexdigest()[:8]
+
+
 def slogan(cls):
     return f'<span class="slogan {cls}" dir="ltr" lang="en"><span>{e(SLOGAN[0])}</span> <em>{e(SLOGAN[1])}</em></span>'
 
@@ -100,7 +105,7 @@ def head(lang, page):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">
-<link rel="stylesheet" href="{p}assets/css/site.css">
+<link rel="stylesheet" href="{p}assets/css/site.css?v={ver('assets/css/site.css')}">
 </head>
 <body>
 '''
@@ -118,7 +123,7 @@ def header(lang, page):
         f'<a href="{href(lang, lang, p)}"{" aria-current=page" if p == page else ""}>{e(nav[p])}{icon("arrow", "flip")}</a>' for p in NAV)
     return f'''<a class="skip" href="#main">{e(ui['skip'])}</a>
 <header class="hdr"><div class="wrap">
-<a class="brand" href="{href(lang, lang, 'index')}" aria-label="NARGO MIND — {a(nav['index'])}">{MARK}<span class="bw"><b dir="ltr">NARGO <span>MIND</span></b>{slogan('hdr-slogan')}</span></a>
+<a class="brand" href="{href(lang, lang, 'index')}" aria-label="NARGO MIND — {a(nav['index'])}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a>
 <nav class="nav" aria-label="Main">{links}</nav>
 <div class="hdr-end">
 <div class="lang"><button type="button" aria-expanded="false" aria-haspopup="true" aria-label="{a(ui['lang'])}">{icon('globe')}<span>{LANG_NAMES[lang][1]}</span></button><ul>{langs}</ul></div>
@@ -127,7 +132,7 @@ def header(lang, page):
 </div></div></header>
 <div class="drawer" id="drawer" inert>
 <button class="drawer-close" type="button" aria-label="{a(ui['close'])}">{icon('close')}</button>
-{slogan('drawer-slogan')}<nav aria-label="Mobile">{dlinks}</nav>
+<nav aria-label="Mobile">{dlinks}</nav>
 <div class="row">{ext(WA, icon('chat') + e(ui['wa']), 'btn btn-p')}</div>
 </div>
 '''
@@ -148,9 +153,9 @@ def footer(lang):
 <div><h4>{e(f['h_prog'])}</h4><ul>{prog}</ul></div>
 <div><h4>{e(f['h_conn'])}</h4><ul>{conn}</ul></div>
 </div>
-<div class="ftr-bot"><span>© <span data-year>2026</span> NARGO MIND. {e(f['rights'])}</span><span>{e(f['note'])}</span></div>
+<div class="ftr-bot"><span>© <span data-year>2026</span> NARGO MIND. {e(f['rights'])}</span></div>
 </div></footer>
-<script src="{pre(lang)}assets/js/site.js"></script>
+<script src="{pre(lang)}assets/js/site.js?v={ver('assets/js/site.js')}"></script>
 </body>
 </html>
 '''
@@ -215,7 +220,8 @@ def page_index(lang):
 <main id="main">
 <section class="hero">
 <div class="wrap hero-top">
-<div><span class="label">{e(H['label'])}</span><h1 class="h1" style="margin-top:18px">{e(H['h1'])}</h1><p class="lead">{e(H['lead'])}</p>
+<div class="hero-title"><span class="label">{e(H['label'])}</span><h1 class="h1 hero-slogan" dir="ltr" lang="en" style="margin-top:18px"><span>{e(SLOGAN[0])}</span> <em>{e(SLOGAN[1])}</em></h1></div>
+<div><p class="lead">{e(H['lead'])}</p>
 <div class="row"><a class="btn btn-p" href="{href(lang, lang, 'programs')}">{e(ui['explore'])}{icon('arrow', 'flip')}</a><a class="btn btn-g" href="{href(lang, lang, 'contact')}">{e(ui['talk'])}</a></div></div>
 <div class="hud">{hud}</div>
 </div>
@@ -232,7 +238,6 @@ def page_index(lang):
 <div>{sec_head(H['sci_label'], H['sci_h2'], H['sci_lead'])}<a class="btn btn-g rv" href="{href(lang, lang, 'science')}">{e(H['sci_more'])}{icon('arrow', 'flip')}</a></div>
 <div class="finds">{finds}</div>
 </div></section>
-{note(lang)}
 {cta(lang)}
 </main>
 {footer(lang)}'''
@@ -259,7 +264,6 @@ def page_programs(lang):
 <div class="tabs" role="tablist" aria-label="{a(P['label'])}"><span class="pill" aria-hidden="true"></span>{tabs}</div>
 {panels}
 </div></section>
-{note(lang)}
 {cta(lang, P['bottom_h'], P['bottom_p'])}
 </main>
 {footer(lang)}'''
@@ -277,7 +281,6 @@ def page_method(lang):
 <section class="band"><div class="wrap">{sec_head(M['pr_label'], M['pr_h2'])}<div class="princ">{pr}</div></div></section>
 <section class="band alt"><div class="wrap">{sec_head(M['ph_label'], M['ph_h2'])}{ph}</div></section>
 <section class="band"><div class="wrap">{sec_head(M['ses_label'], M['ses_h2'])}<div class="tl">{ses}</div></div></section>
-{note(lang)}
 {cta(lang)}
 </main>
 {footer(lang)}'''
@@ -324,7 +327,6 @@ def page_science(lang):
 <section class="topic" id="approach"><span class="label">{e(S['ours_label'])}</span><h2 style="margin-top:14px">{e(S['ours_h'])}</h2><ol class="ours" style="margin-top:24px">{ours}</ol></section>
 <section class="topic" id="refs"><h2>{e(S['refs_h'])}</h2><ol class="refs">{refs}</ol></section>
 </div></div></section>
-{note(lang)}
 {cta(lang)}
 </main>
 {footer(lang)}'''
@@ -346,7 +348,6 @@ def page_academy(lang):
 <section class="band"><div class="wrap">{sec_head(A['coach_label'], A['coach_h2'], A['coach_p'])}<div class="coach">{slots}</div>
 <div class="note rv" style="margin-top:28px;border-color:rgba(43,212,227,.35);background:rgba(43,212,227,.04)"><h3 style="color:var(--cy)">{e(A['join_h'])}</h3><div style="display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between"><p>{e(A['join_p'])}</p><a class="btn btn-g" href="mailto:{MAIL}?subject=Coach%20with%20NARGO%20MIND">{e(A['join_b'])}</a></div></div>
 </div></section>
-{note(lang)}
 </main>
 {footer(lang)}'''
 
@@ -388,7 +389,6 @@ def page_contact(lang):
 <div class="card rv"><div class="ico">{icon('users')}</div><h3 class="h3">{e(K['org_h'])}</h3><p>{e(K['org_p'])}</p>
 <div class="row" style="margin-top:8px"><a class="btn btn-p" href="mailto:{MAIL}">{icon('mail')}{e(ch['mail'])}</a><button class="btn btn-g copy" type="button" data-copy="{MAIL}" data-done="{a(ui['copied'])}">{e(K['copy_email'])}</button></div></div>
 </div></section>
-{note(lang)}
 </main>
 {footer(lang)}'''
 

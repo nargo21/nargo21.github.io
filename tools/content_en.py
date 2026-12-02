@@ -3,6 +3,7 @@ C = {
   'skip': 'Skip to content', 'menu': 'Menu', 'close': 'Close menu', 'lang': 'Language',
   'talk': 'Talk to us', 'explore': 'Explore programs', 'copy': 'Copy', 'copied': 'Copied',
   'wa': 'Message on WhatsApp', 'all_contact': 'All contact options', 'open': 'Open',
+  'nav_main': 'Main menu', 'nav_mobile': 'Mobile menu',
 },
 'nav': {'index': 'Home', 'programs': 'Programs', 'method': 'Method', 'science': 'Science',
         'academy': 'Academy', 'faq': 'FAQ', 'contact': 'Contact'},

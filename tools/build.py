@@ -166,15 +166,15 @@ def header(lang, page):
     return f'''<a class="skip" href="#main">{e(ui['skip'])}</a>
 <header class="hdr"><div class="wrap">
 <a class="brand" href="{href(lang, lang, 'index')}" aria-label="NARGO MIND — {a(nav['index'])}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a>
-<nav class="nav" aria-label="Main">{links}</nav>
+<nav class="nav" aria-label="{a(ui['nav_main'])}">{links}</nav>
 <div class="hdr-end">
-<div class="lang"><button type="button" aria-expanded="false" aria-haspopup="true" aria-label="{a(ui['lang'])}">{icon('globe')}<span>{LANG_NAMES[lang][1]}</span></button><ul>{langs}</ul></div>
+<div class="lang"><button type="button" aria-expanded="false" aria-controls="lang-menu" aria-label="{a(ui['lang'])}: {LANG_NAMES[lang][1]}">{icon('globe')}<span>{LANG_NAMES[lang][1]}</span></button><ul id="lang-menu">{langs}</ul></div>
 <a class="btn btn-p hdr-cta" href="{href(lang, lang, 'contact')}">{e(ui['talk'])}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer"><i aria-hidden="true"><b></b><b></b><b></b></i><span class="t">{e(ui['menu'])}</span></button>
 </div></div></header>
 <div class="drawer" id="drawer" inert>
 <button class="drawer-close" type="button" aria-label="{a(ui['close'])}">{icon('close')}</button>
-<nav aria-label="Mobile">{dlinks}</nav>
+<nav aria-label="{a(ui['nav_mobile'])}">{dlinks}</nav>
 <div class="row">{ext(WA, icon('chat') + e(ui['wa']), 'btn btn-p')}</div>
 </div>
 '''

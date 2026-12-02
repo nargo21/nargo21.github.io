@@ -136,7 +136,10 @@ def head(lang, page):
 <meta name="twitter:card" content="summary_large_image">
 {alts}
 {schema(lang, page)}
-<link rel="icon" href="{p}assets/img/logo-mark.svg" type="image/svg+xml">
+<link rel="icon" href="{p}favicon.ico" sizes="48x48">
+<link rel="icon" href="{p}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{p}apple-touch-icon.png">
+<link rel="manifest" href="{p}site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">

@@ -81,6 +81,8 @@ ar/*.html, fr/*.html                              # Arabic and French output (ge
 assets/css/site.css    # all styles + design tokens (hand-written)
 assets/js/site.js      # header, language menu, mobile drawer, reveal animations (vanilla JS)
 assets/img/logo.svg, logo-mark.svg
+favicon.ico, apple-touch-icon.png, site.webmanifest  # app icons (root, hand-made)
+assets/img/favicon.svg, icon-192.png, icon-512.png, icon-maskable-512.png
 tools/build.py         # page templates, contact details, research references, builds everything
 tools/content_en.py    # all English wording
 tools/content_ar.py    # all Arabic wording

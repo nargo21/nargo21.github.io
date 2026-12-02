@@ -68,22 +68,80 @@ else {
 }
 
 /* count-up for stats (final value already in HTML) */
-const counters = document.querySelectorAll('[data-count]');
+const countUp = (el, dur = 1400) => {
+  const end = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
+  const pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+  const t0 = performance.now();
+  const tick = (t) => {
+    const p = Math.min(1, (t - t0) / dur), v = end * (1 - Math.pow(1 - p, 3));
+    el.textContent = pre + v.toFixed(dec).replace('.', el.dataset.sep || '.') + suf;
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const counters = document.querySelectorAll('.slide.on [data-count], [data-count]:not(.slide [data-count])');
 if (!reduce && 'IntersectionObserver' in window) {
   const countObs = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     countObs.unobserve(e.target);
-    const el = e.target, end = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
-    const pre = el.dataset.pre || '', suf = el.dataset.suf || '';
-    const t0 = performance.now(), dur = 1400;
-    const tick = (t) => {
-      const p = Math.min(1, (t - t0) / dur), v = end * (1 - Math.pow(1 - p, 3));
-      el.textContent = pre + v.toFixed(dec).replace('.', el.dataset.sep || '.') + suf;
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    countUp(e.target);
   }), { threshold: 0.4 });
   counters.forEach((el) => countObs.observe(el));
+}
+
+/* rotating fact cards + research feed (one pause button controls both) */
+const statsBox = document.querySelector('.stats');
+if (statsBox) {
+  const ROT = 7000, cards = [...statsBox.querySelectorAll('.stat[data-rot]')];
+  const feed = document.querySelector('.feed'), btn = feed && feed.querySelector('.feed-btn');
+  let paused = false, visible = false, hover = false;
+  cards.forEach((c) => c.style.setProperty('--rot', ROT + 'ms'));
+  const state = cards.map((c, k) => ({ c, i: 0, next: 0, delay: k * 1800 }));
+  const show = (s, n) => {
+    const slides = s.c.querySelectorAll('.slide'), dots = s.c.querySelectorAll('.dots i');
+    if (slides.length < 2) return;
+    const old = slides[s.i];
+    old.classList.remove('on'); old.classList.add('out'); old.setAttribute('aria-hidden', 'true');
+    setTimeout(() => old.classList.remove('out'), 600);
+    s.i = (n + slides.length) % slides.length;
+    const cur = slides[s.i];
+    cur.classList.add('on'); cur.removeAttribute('aria-hidden');
+    dots.forEach((d, j) => d.classList.toggle('on', j === s.i));
+    s.c.classList.remove('swap'); void s.c.offsetWidth; s.c.classList.add('swap');
+    const b = cur.querySelector('[data-count]');
+    if (b && !reduce) countUp(b, 1100);
+  };
+  const restartBar = (s) => { s.c.classList.remove('run'); void s.c.offsetWidth; s.c.classList.add('run'); };
+  const running = () => !paused && visible && !hover && !document.hidden;
+  let last = performance.now();
+  const loop = (t) => {
+    const dt = t - last; last = t;
+    if (running()) state.forEach((s) => {
+      if (s.delay > 0) { s.delay -= dt; if (s.delay <= 0) restartBar(s); return; }
+      s.next += dt;
+      if (s.next >= ROT) { s.next = 0; show(s, s.i + 1); restartBar(s); }
+    });
+    statsBox.classList.toggle('paused', !running());
+    requestAnimationFrame(loop);
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.25 }).observe(statsBox);
+  } else visible = true;
+  statsBox.addEventListener('pointerenter', () => { hover = true; });
+  statsBox.addEventListener('pointerleave', () => { hover = false; });
+  statsBox.addEventListener('focusin', () => { hover = true; });
+  statsBox.addEventListener('focusout', () => { hover = false; });
+  /* tap a card to see its next fact */
+  state.forEach((s) => s.c.addEventListener('click', () => { show(s, s.i + 1); s.next = 0; s.delay = 0; restartBar(s); }));
+  if (btn) btn.addEventListener('click', () => {
+    paused = !paused;
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.setAttribute('aria-label', paused ? btn.dataset.play : btn.dataset.pause);
+    feed.classList.toggle('paused', paused);
+  });
+  /* reduced motion: no automatic rotation, tapping still works */
+  if (reduce) { paused = true; if (btn) btn.hidden = true; }
+  requestAnimationFrame(loop);
 }
 
 /* tabs with sliding pill */

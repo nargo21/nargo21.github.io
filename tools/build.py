@@ -1,5 +1,5 @@
 """Builds the NARGO MIND static site: EN at root, AR (RTL) in /ar, FR in /fr."""
-import hashlib, html, os, sys
+import hashlib, html, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from art import icon, MARK, AUD_ART, PAGE_ART
 from content_en import C as EN
@@ -76,6 +76,35 @@ def ext(url, inner, cls=''):
     return f'<a{c} href="{a(url)}" target="_blank" rel="noopener">{inner}</a>'
 
 
+def schema(lang, page):
+    """JSON-LD for Google: the organisation, the site, this page, and the service on home/programs.
+    Every URL comes from SITE, so moving to a custom domain updates it all."""
+    C = LANGS[lang]
+    title, desc = C['meta'][page]
+    org = {'@id': SITE + '#org'}
+    graph = [
+        {'@type': 'Organization', '@id': SITE + '#org', 'name': 'NARGO MIND', 'url': SITE,
+         'logo': {'@type': 'ImageObject', 'url': SITE + 'assets/img/logo-512.png', 'width': 512, 'height': 512},
+         'image': SITE + 'assets/img/og.jpg', 'slogan': ' '.join(SLOGAN),
+         'description': C['meta']['index'][1], 'sameAs': [IG, LI],
+         'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer service', 'url': WA,
+                          'availableLanguage': ['English', 'Arabic', 'French']}},
+        {'@type': 'WebSite', '@id': SITE + '#website', 'url': SITE, 'name': 'NARGO MIND',
+         'publisher': org, 'inLanguage': list(LANGS)},
+        {'@type': 'WebPage', '@id': abs_url(lang, page) + '#webpage', 'url': abs_url(lang, page),
+         'name': title, 'description': desc, 'inLanguage': lang,
+         'isPartOf': {'@id': SITE + '#website'}, 'about': org},
+    ]
+    if page in ('index', 'programs'):
+        graph.append({'@type': 'Service', '@id': abs_url(lang, 'programs') + '#service',
+                      'name': C['home']['label'], 'serviceType': 'Esports mental performance coaching',
+                      'description': C['meta']['programs'][1], 'provider': org,
+                      'url': abs_url(lang, 'programs'), 'availableChannel': {'@type': 'ServiceChannel', 'serviceUrl': WA},
+                      'areaServed': 'Worldwide', 'inLanguage': lang})
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
+    return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
+
+
 # ---------------- shared chrome ----------------
 
 def head(lang, page):
@@ -106,6 +135,7 @@ def head(lang, page):
 <meta property="og:image:alt" content="NARGO MIND: Train the Mind. Elevate the Game.">
 <meta name="twitter:card" content="summary_large_image">
 {alts}
+{schema(lang, page)}
 <link rel="icon" href="{p}assets/img/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -224,6 +254,7 @@ def page_index(lang):
     return f'''{head(lang, 'index')}{header(lang, 'index')}
 <main id="main">
 <section class="hero">
+<div class="stage">
 <div class="wrap hero-top">
 <div class="hero-title"><span class="label">{e(H['label'])}</span><h1 class="h1 hero-slogan" dir="ltr" lang="en" style="margin-top:18px"><span>{e(SLOGAN[0])}</span> <em>{e(SLOGAN[1])}</em></h1></div>
 <div><p class="lead">{e(H['lead'])}</p>
@@ -232,6 +263,7 @@ def page_index(lang):
 </div>
 <div class="field" role="img" aria-label="{a(fs)} → {a(fm)} → {a(fe)}"><canvas></canvas>
 <span class="field-tag s" aria-hidden="true">{e(fs)}</span><span class="field-tag m" aria-hidden="true">{e(fm)}</span><span class="field-tag e" aria-hidden="true">{e(fe)}</span></div>
+</div>
 <div class="marquee" aria-hidden="true"><div>{mq}{mq}</div></div>
 </section>
 <section class="band"><div class="wrap">{sec_head(H['gap_label'], H['gap_h2'], H['gap_lead'])}<div class="stats">{stats}</div></div></section>

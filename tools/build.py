@@ -100,7 +100,7 @@ def head(lang, page):
 <meta property="og:title" content="{a(title)}">
 <meta property="og:description" content="{a(desc)}">
 <meta property="og:locale" content="{LOCALE[lang]}">
-<meta property="og:image" content="{SITE}assets/img/og-{lang}.jpg">
+<meta property="og:image" content="{SITE}assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NARGO MIND: Train the Mind. Elevate the Game.">

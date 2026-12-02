@@ -252,8 +252,15 @@ def page_index(lang):
             slides += (f'<div class="slide{" on" if j == 0 else ""}"{"" if j == 0 else " aria-hidden=true"}>'
                        f'<b data-count="{n}" data-suf="{a(suf)}" data-sep="{sep}">{e(shown + suf)}</b>'
                        f'<p>{e(txt)}</p><cite dir="ltr">{e(src)}</cite></div>')
-        dots = ''.join(f'<i{" class=on" if j == 0 else ""}></i>' for j in range(len(idx)))
-        stats += f'<div class="stat rv d{c}" data-rot="{c}"><div class="slides">{slides}</div><div class="dots" aria-hidden="true">{dots}</div><span class="bar" aria-hidden="true"></span></div>'
+        k = len(idx)
+        dots = ''.join(f'<button type="button" class="dot{" on" if j == 0 else ""}" aria-label="{a(H["fact_go"].format(j + 1, k))}"{" aria-current=true" if j == 0 else ""}></button>' for j in range(k))
+        stats += (f'<div class="stat rv d{c}" data-rot="{c}" role="group" aria-roledescription="carousel" aria-label="{a(H["gap_label"])} {c + 1}">'
+                  f'<div class="slides">{slides}</div>'
+                  f'<div class="ctrl"><button type="button" class="nav-b prev" aria-label="{a(H["fact_prev"])}">{icon("arrow", "flip back")}</button>'
+                  f'<div class="dots">{dots}</div><span class="cnt" aria-hidden="true"><b>1</b>/{k}</span>'
+                  f'<button type="button" class="nav-b next" aria-label="{a(H["fact_next"])}">{icon("arrow", "flip")}</button></div>'
+                  f'<span class="bar" aria-hidden="true"></span></div>')
+    hint = f'<p class="stats-hint">{icon("swipe")}<span>{e(H["fact_hint"])}</span></p>'
     feed = ''.join(f'<span>{e(x)}</span>' for x in H['feed'])
     feed = (f'<div class="feed" role="region" aria-label="{a(H["feed_label"])}"><span class="feed-tag"><i></i>{e(H["feed_label"])}</span>'
             f'<div class="feed-track"><div><p>{feed}</p><p aria-hidden="true">{feed}</p></div></div>'
@@ -285,7 +292,7 @@ def page_index(lang):
 </div>
 <div class="marquee" aria-hidden="true"><div>{mq}{mq}</div></div>
 </section>
-<section class="band"><div class="wrap">{sec_head(H['gap_label'], H['gap_h2'], H['gap_lead'])}<div class="stats">{stats}</div>{feed}</div></section>
+<section class="band"><div class="wrap">{sec_head(H['gap_label'], H['gap_h2'], H['gap_lead'])}{hint}<div class="stats">{stats}</div>{feed}</div></section>
 <section class="band alt"><div class="wrap">{sec_head(H['pill_label'], H['pill_h2'])}<div class="grid3">{pills}</div></div></section>
 <section class="band"><div class="wrap">{sec_head(H['aud_label'], H['aud_h2'])}<div class="aud">{aud}</div></div></section>
 <section class="band alt"><div class="wrap">{sec_head(H['how_label'], H['how_h2'])}<div class="steps">{steps}</div>

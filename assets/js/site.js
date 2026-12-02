@@ -97,16 +97,21 @@ if (statsBox) {
   let paused = false, visible = false, hover = false;
   cards.forEach((c) => c.style.setProperty('--rot', ROT + 'ms'));
   const state = cards.map((c, k) => ({ c, i: 0, next: 0, delay: k * 1800 }));
-  const show = (s, n) => {
-    const slides = s.c.querySelectorAll('.slide'), dots = s.c.querySelectorAll('.dots i');
+  const rtl = document.documentElement.dir === 'rtl';
+  const show = (s, n, dir = 1) => {
+    const slides = s.c.querySelectorAll('.slide'), dots = s.c.querySelectorAll('.dot');
     if (slides.length < 2) return;
+    n = (n + slides.length) % slides.length;
+    if (n === s.i) return;
+    s.c.style.setProperty('--d', dir);
     const old = slides[s.i];
     old.classList.remove('on'); old.classList.add('out'); old.setAttribute('aria-hidden', 'true');
     setTimeout(() => old.classList.remove('out'), 600);
-    s.i = (n + slides.length) % slides.length;
+    s.i = n;
     const cur = slides[s.i];
     cur.classList.add('on'); cur.removeAttribute('aria-hidden');
-    dots.forEach((d, j) => d.classList.toggle('on', j === s.i));
+    dots.forEach((d, j) => { d.classList.toggle('on', j === s.i); if (j === s.i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    const cnt = s.c.querySelector('.cnt b'); if (cnt) cnt.textContent = s.i + 1;
     s.c.classList.remove('swap'); void s.c.offsetWidth; s.c.classList.add('swap');
     const b = cur.querySelector('[data-count]');
     if (b && !reduce) countUp(b, 1100);
@@ -127,12 +132,66 @@ if (statsBox) {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.25 }).observe(statsBox);
   } else visible = true;
-  statsBox.addEventListener('pointerenter', () => { hover = true; });
+  statsBox.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse') hover = true; });
   statsBox.addEventListener('pointerleave', () => { hover = false; });
   statsBox.addEventListener('focusin', () => { hover = true; });
   statsBox.addEventListener('focusout', () => { hover = false; });
-  /* tap a card to see its next fact */
-  state.forEach((s) => s.c.addEventListener('click', () => { show(s, s.i + 1); s.next = 0; s.delay = 0; restartBar(s); }));
+  const go = (s, step) => { show(s, s.i + step, step); s.next = 0; s.delay = 0; restartBar(s); };
+  state.forEach((s) => {
+    const c = s.c;
+    c.querySelector('.next').addEventListener('click', () => go(s, 1));
+    c.querySelector('.prev').addEventListener('click', () => go(s, -1));
+    c.querySelectorAll('.dot').forEach((d, j) => d.addEventListener('click', () => {
+      if (j !== s.i) { show(s, j, j > s.i ? 1 : -1); s.next = 0; s.delay = 0; restartBar(s); }
+    }));
+    c.addEventListener('keydown', (ev) => {
+      const fwd = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
+      if (ev.key === fwd) { ev.preventDefault(); go(s, 1); } else if (ev.key === back) { ev.preventDefault(); go(s, -1); }
+    });
+    /* swipe / drag: the fact follows the finger, then moves on */
+    let x0 = null, y0 = 0, dx = 0, id = null, horiz = null;
+    c.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 || ev.target.closest('button,a')) return;
+      x0 = ev.clientX; y0 = ev.clientY; dx = 0; id = ev.pointerId; horiz = null;
+    });
+    c.addEventListener('pointermove', (ev) => {
+      if (x0 === null || ev.pointerId !== id) return;
+      const mx = ev.clientX - x0, my = ev.clientY - y0;
+      if (horiz === null && Math.abs(mx) + Math.abs(my) > 8) {
+        horiz = Math.abs(mx) > Math.abs(my);
+        if (horiz) { c.setPointerCapture(id); c.classList.add('drag'); hover = true; } else { x0 = null; return; }
+      }
+      if (!horiz) return;
+      dx = mx;
+      c.style.setProperty('--dx', dx * 0.6 + 'px');
+      c.style.setProperty('--fade', Math.min(0.6, Math.abs(dx) / 400));
+    });
+    const end = () => {
+      if (x0 === null) return;
+      x0 = null;
+      if (!horiz) return;
+      c.classList.remove('drag'); c.style.setProperty('--dx', '0px'); c.style.removeProperty('--fade');
+      hover = false;
+      if (Math.abs(dx) > 40) {
+        const toNext = rtl ? dx > 0 : dx < 0;
+        go(s, toNext ? 1 : -1);
+      }
+    };
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', end);
+    c.addEventListener('lostpointercapture', end);
+  });
+  /* first time the cards appear, nudge them so it is clear they move */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const nObs = new IntersectionObserver((es) => {
+      if (!es[0].isIntersecting) return;
+      nObs.disconnect();
+      setTimeout(() => cards.forEach((c, k) => setTimeout(() => c.animate(
+        [{ transform: 'translateX(0)' }, { transform: `translateX(${rtl ? 14 : -14}px)` }, { transform: 'translateX(0)' }],
+        { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' }), k * 160)), 900);
+    }, { threshold: 0.5 });
+    nObs.observe(statsBox);
+  }
   if (btn) btn.addEventListener('click', () => {
     paused = !paused;
     btn.setAttribute('aria-pressed', String(paused));

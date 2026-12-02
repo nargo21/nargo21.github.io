@@ -40,6 +40,8 @@ C = {
     ('52.9', '', '%', 'of pro players in a multi-national study reported disturbed sleep before competitions.', 'Lee et al., Int. J. Environ. Res. Public Health, 2021'),
     ('75', '', '%', 'of pro Counter-Strike players in a small Brazilian study slept with an efficiency below 85%, a sign of restless nights.', 'Sanz-Milone, Yoshinori & Esteves, Int. J. of Esports, 2021'),
   ],
+  'fact_hint': '12 research facts. Swipe a card or use the arrows to see the next one. They also change on their own.',
+  'fact_prev': 'Previous fact', 'fact_next': 'Next fact', 'fact_go': 'Fact {} of {}',
   'feed_label': 'Research feed',
   'feed_pause': 'Pause the moving facts', 'feed_play': 'Play the moving facts',
   'feed': [

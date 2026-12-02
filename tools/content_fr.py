@@ -40,6 +40,8 @@ C = {
     ('52.9', '', ' %', 'des joueurs pros d’une étude multinationale déclaraient un sommeil perturbé avant les compétitions.'),
     ('75', '', ' %', 'des joueurs pros de Counter-Strike d’une petite étude brésilienne avaient une efficacité de sommeil sous 85 %, signe de nuits agitées.'),
   ],
+  'fact_hint': '12 faits issus de la recherche. Faites glisser une carte ou utilisez les flèches pour voir le suivant. Ils changent aussi tout seuls.',
+  'fact_prev': 'Fait précédent', 'fact_next': 'Fait suivant', 'fact_go': 'Fait {} sur {}',
   'feed_label': 'Fil recherche',
   'feed_pause': 'Mettre en pause les faits animés', 'feed_play': 'Relancer les faits animés',
   'feed': [

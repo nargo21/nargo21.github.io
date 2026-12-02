@@ -3,6 +3,7 @@
 _I = {
     'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
     'check': '<path d="M5 12.5l4.5 4.5L19 7"/>',
+    'swipe': '<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
     'prep': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
     'focus': '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
     'pressure': '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><path d="M4 20h16"/>',

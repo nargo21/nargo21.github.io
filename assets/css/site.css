@@ -163,14 +163,33 @@ body.locked{overflow:hidden}
 .stat cite a{color:var(--dim)}
 @media (max-width:860px){.stats{grid-template-columns:minmax(0,1fr)}}
 /* rotating fact cards */
-.stat[data-rot]{cursor:pointer;user-select:none}
+.stats-hint{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:14px;color:var(--mute)}
+.stats-hint svg{flex:none;width:20px;height:20px;color:var(--cy);animation:nudge 1.8s var(--ease) infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}30%{transform:translateX(5px)}60%{transform:translateX(-5px)}}
+.stat[data-rot]{--dx:0px;--sh:calc(var(--d,1)*var(--rtl,1)*48px);touch-action:pan-y;user-select:none;cursor:grab}
+[dir=rtl] .stat[data-rot]{--rtl:-1}
+.stat.drag{cursor:grabbing}
 .stat .slides{display:grid;flex:1}
-.stat .slide{grid-area:1/1;display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease),visibility 0s .55s}
-.stat .slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .55s var(--ease) .15s,transform .55s var(--ease) .15s,visibility 0s}
-.stat .slide.out{transform:translateY(-14px)}
-.stat .dots{display:flex;gap:6px;margin-top:4px}
-.stat .dots i{width:6px;height:6px;border-radius:50%;background:var(--line2);transition:background .3s,width .3s}
-.stat .dots i.on{width:18px;border-radius:3px;background:var(--cy)}
+.stat .slide{grid-area:1/1;display:flex;flex-direction:column;gap:12px;opacity:0;visibility:hidden;transform:translateX(var(--sh));transition:opacity .5s var(--ease),transform .5s var(--ease),visibility 0s .5s}
+.stat .slide.on{opacity:1;visibility:visible;transform:translateX(var(--dx));transition:opacity .5s var(--ease) .1s,transform .5s var(--ease) .1s,visibility 0s}
+.stat.drag .slide.on{transition:none;opacity:calc(1 - var(--fade,0))}
+.stat .slide.out{transform:translateX(calc(-1*var(--sh)))}
+.stat .ctrl{display:flex;align-items:center;gap:10px;margin-top:6px}
+.stat .nav-b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.stat .nav-b:hover{border-color:var(--cy);color:var(--cy);background:rgba(43,212,227,.06)}
+.stat .nav-b svg{width:18px;height:18px}
+.stat .nav-b .back{transform:scaleX(-1)}
+[dir=rtl] .stat .nav-b .back{transform:none}
+.stat .next{animation:hintp 2.4s ease-in-out 1.2s 3}
+@keyframes hintp{0%,100%{box-shadow:0 0 0 0 rgba(43,212,227,0)}50%{box-shadow:0 0 0 6px rgba(43,212,227,.18);border-color:var(--cy)}}
+.stat .dots{display:flex;gap:2px;margin-inline-end:auto}
+.stat .dot{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.stat .dot::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--line2);transition:background .3s,width .3s}
+.stat .dot.on::before{width:18px;background:var(--cy)}
+.stat .dot:hover::before{background:var(--mute)}
+.stat .dot.on:hover::before{background:var(--cy)}
+.stat .cnt{font:600 13px/1 var(--fh);color:var(--dim);font-variant-numeric:tabular-nums}
+.stat .cnt b{color:var(--ink);font:inherit}
 .stat .bar{position:absolute;inset-inline:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--cy),var(--lime));transform:scaleX(0);transform-origin:left}
 [dir=rtl] .stat .bar{transform-origin:right}
 .stat.run .bar{animation:fill var(--rot,7s) linear forwards}

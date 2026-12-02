@@ -42,7 +42,7 @@ Text on lime buttons is `#0A1206`. Use the CSS variables, never new hard-coded c
 ### Typography
 - Headings: **Space Grotesk** (400–700). Body: **Inter** (400–600).
 - Arabic: **Readex Pro** for both headings and body (loaded only on `/ar/` pages), larger body size (17px, line-height 1.8) and no negative letter-spacing.
-- Fonts come from Google Fonts, set in `head()` in `tools/build.py`.
+- Fonts are self-hosted in `assets/fonts/` (woff2: latin, latin-ext and arabic subsets, SIL OFL). The `@font-face` rules are at the top of `site.css`, and `head()` in `tools/build.py` preloads the first fonts each page needs. No Google Fonts requests.
 
 ### Visual idea
 The site behaves like a **broadcast overlay / tactical HUD**: reticles, readouts, signal lines. Hero picture: noisy particle trails pass through a focus reticle and leave as clean parallel lines (noise → focus → clear decisions). Illustrations and icons are hand-written inline SVG in `tools/art.py` (line icons, 24px grid, `currentColor` strokes). No stock photos.

@@ -1,7 +1,7 @@
 # NARGO MIND
 
 Website for NARGO MIND, an online academy for mental performance in esports.
-Live at **https://nargo21.github.io/** (English), with Arabic at `/ar/` and French at `/fr/`.
+Live at **https://nargomind.github.io/** (English), with Arabic at `/ar/` and French at `/fr/`.
 
 ## Structure
 

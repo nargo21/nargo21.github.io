@@ -139,82 +139,186 @@ document.querySelectorAll('[data-copy]').forEach((b) => {
 /* year */
 document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
 
-/* hero field: noise passes through a focus reticle and leaves as clear lines */
+/* hero field: "pressure -> lock-on -> clarity".
+   Noisy trails stream toward a focus reticle. Every few seconds a pressure wave
+   sweeps in and shakes the noise; the reticle loosens, then snaps shut and locks,
+   and the exit lanes fire bright signal pulses: clear decisions under pressure.
+   The reticle drifts toward the pointer. Static frame for reduced motion. */
 const field = document.querySelector('.field canvas');
 if (field) {
+  const wrap = field.parentElement;
+  const tagM = wrap.querySelector('.field-tag.m');
   const ctx = field.getContext('2d');
-  let W = 0, H = 0, dpr = 1, parts = [], lanes = [], running = false, t = 0, raf = 0;
+  let W = 0, H = 0, dpr = 1, parts = [], pulses = [], running = false, raf = 0;
+  let t = 0, last = 0, fy = 0, ty = 0, wave = -1, lockAt = -9, nextWave = 2.2, spin = 0;
+  const K = () => (W < 600 ? 7 : 11);
   const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   const mix = (a, b, k) => a + (b - a) * k;
+  let fxr = 0.56;
+  const fx = () => W * fxr;
+  const R = () => Math.min(H * 0.27, 128);
+  const gap = () => (R() * 0.9) / (K() - 1);
+  const spawn = (x) => ({
+    x, lane: (Math.random() * K()) | 0, ph: Math.random() * 6.28, f: 0.6 + Math.random() * 1.6,
+    a: 0.4 + Math.random() * 0.9, v: 0.7 + Math.random() * 1.2, px: null, py: null, o: (Math.random() - 0.5),
+  });
   const resize = () => {
     const r = field.getBoundingClientRect();
     dpr = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height;
     field.width = Math.round(W * dpr); field.height = Math.round(H * dpr);
-    const K = W < 600 ? 7 : 11;
-    lanes = Array.from({ length: K }, (_, i) => H / 2 + (i - (K - 1) / 2) * (H * 0.36 / (K - 1)));
-    const N = Math.round(Math.min(380, Math.max(120, W * H / 2600)));
+    fxr = parseFloat(getComputedStyle(wrap).getPropertyValue('--fx')) || (W < 600 ? 0.6 : 0.56);
+    fy = ty = H / 2;
+    const N = Math.round(Math.min(420, Math.max(140, W * H / 2300)));
     parts = Array.from({ length: N }, () => spawn(Math.random() * W));
+    pulses = [];
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#070B14'; ctx.fillRect(0, 0, W, H);
   };
-  const spawn = (x) => ({
-    x, lane: lanes[(Math.random() * lanes.length) | 0],
-    ph: Math.random() * 6.28, f: 0.6 + Math.random() * 1.6, a: 0.4 + Math.random() * 0.9,
-    v: 0.7 + Math.random() * 1.1, px: null, py: null, o: (Math.random() - 0.5) * H * 0.5,
-  });
-  const fx = () => W * 0.55;
-  const R = () => Math.min(H * 0.26, 120);
-  const yOf = (p) => {
-    const s = ss(fx() - W * 0.22, fx() + W * 0.02, p.x);
-    const spread = (p.lane - H / 2) * mix(2.4, 1, s) + p.o * (1 - s);
-    const wob = Math.sin(t * 0.02 * p.f + p.ph + p.x * 0.012) * H * 0.16 * p.a * (1 - s);
-    return H / 2 + spread + wob;
+  // pressure envelope at x: strong just behind the wave front, fading after the lock
+  const press = (x) => {
+    let p = 0;
+    if (wave >= 0) { const d = wave - x; if (d > 0) p = Math.exp(-d / (W * 0.18)); }
+    const since = t - lockAt;
+    if (since >= 0 && since < 1.2) p = Math.max(p * (1 - since / 1.2), 0);
+    return p;
   };
-  const step = () => {
-    t++;
-    ctx.fillStyle = 'rgba(7,11,20,0.16)'; ctx.fillRect(0, 0, W, H);
+  const yOf = (p, x) => {
+    const cx = fx(), s = ss(cx - W * 0.24, cx - R() * 0.2, x);
+    const lane = fy + (p.lane - (K() - 1) / 2) * gap();
+    const pr = press(x);
+    const spread = (lane - fy) * mix(2.6, 1, s) + p.o * H * 0.55 * (1 - s);
+    const wob = Math.sin(t * 1.3 * p.f + p.ph + x * 0.012) * H * 0.17 * p.a * (1 - s) * (1 + pr * 1.8);
+    const jit = pr * (1 - s) * (Math.random() - 0.5) * H * 0.06;
+    return lane + (spread - (lane - fy)) + wob + jit;
+  };
+  const lock = () => {
+    lockAt = t; wave = -1;
+    for (let i = 0; i < K(); i++) pulses.push({ lane: i, x: fx() + R() * 0.6, v: 5 + Math.random() * 5, len: 40 + Math.random() * 60, a: 1 });
+    if (tagM) { tagM.classList.remove('lock'); void tagM.offsetWidth; tagM.classList.add('lock'); }
+  };
+  const step = (dt) => {
+    t += dt; spin += dt * 0.25;
+    fy += (ty - fy) * Math.min(1, dt * 3);
+    const cx = fx(), r0 = R();
+    // pressure wave timing
+    if (wave < 0 && t > nextWave && t - lockAt > 1.5) wave = 0;
+    if (wave >= 0) { wave += dt * W * 0.55; if (wave >= cx - r0) { lock(); nextWave = t + 5 + Math.random() * 2; } }
+
+    ctx.fillStyle = 'rgba(7,11,20,0.17)'; ctx.fillRect(0, 0, W, H);
     ctx.save();
     if (rtl) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    const sinceLock = t - lockAt;
+    const glow = sinceLock < 1 ? 1 - sinceLock : 0;
+
+    // pressure wave front: a thin bright line sweeping in
+    if (wave >= 0) {
+      ctx.strokeStyle = 'rgba(234,245,248,0.22)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(wave, 0); ctx.quadraticCurveTo(wave + 40, fy, wave, H); ctx.stroke();
+    }
+
+    // noise trails
     ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    const sp = Math.max(0.8, W / 1100) * dt * 60;
     for (const p of parts) {
-      p.x += p.v * Math.max(0.8, W / 1100);
-      const y = yOf(p);
+      const pr = press(p.x);
+      p.x += p.v * sp * (1 + pr * 0.8);
+      if (p.x > cx - r0 * 0.15) { Object.assign(p, spawn(-10 - Math.random() * 60)); continue; }
+      const y = yOf(p, p.x);
       if (p.px !== null && p.x > p.px) {
-        const s = ss(fx() - W * 0.05, fx() + W * 0.08, p.x);
-        ctx.strokeStyle = s > 0.5
-          ? `rgba(195,241,96,${0.35 + 0.5 * s})`
-          : `rgba(${Math.round(mix(150, 43, s * 2))},${Math.round(mix(170, 212, s * 2))},${Math.round(mix(185, 227, s * 2))},${0.34 + 0.3 * s})`;
+        const s = ss(cx - W * 0.12, cx - r0 * 0.2, p.x);
+        const w = pr * (1 - s);
+        ctx.strokeStyle = `rgba(${Math.round(mix(150, 43, s) + w * 90)},${Math.round(mix(170, 212, s) + w * 70)},${Math.round(mix(185, 227, s) + w * 60)},${(0.42 + 0.35 * s + w * 0.25).toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, y); ctx.stroke();
       }
       p.px = p.x; p.py = y;
-      if (p.x > W + 10) Object.assign(p, spawn(-10 - Math.random() * 40));
     }
-    // reticle
-    const cx = fx(), cy = H / 2, r = R();
-    ctx.strokeStyle = 'rgba(43,212,227,0.9)'; ctx.lineWidth = 2;
+
+    // keep the reticle crisp: clear its area each frame, fading softly at the edge
+    const cg = ctx.createRadialGradient(cx, fy, r0 * 0.8, cx, fy, r0 * 1.5);
+    cg.addColorStop(0, 'rgba(7,11,20,0)'); cg.addColorStop(0.12, 'rgba(7,11,20,1)');
+    cg.addColorStop(0.57, 'rgba(7,11,20,1)'); cg.addColorStop(1, 'rgba(7,11,20,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, fy, r0 * 1.5, 0, Math.PI * 2); ctx.fill();
+
+    // clean exit lanes
+    for (let i = 0; i < K(); i++) {
+      const y = fy + (i - (K() - 1) / 2) * gap();
+      ctx.strokeStyle = `rgba(195,241,96,${(0.22 + 0.25 * glow).toFixed(3)})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(cx + r0 * 0.6, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    // signal pulses travelling along the lanes
+    if (Math.random() < dt * 2.2) pulses.push({ lane: (Math.random() * K()) | 0, x: cx + r0 * 0.6, v: 3 + Math.random() * 3, len: 24 + Math.random() * 40, a: 0.8 });
+    ctx.lineWidth = 2.4;
+    pulses = pulses.filter((q) => q.x - q.len < W);
+    for (const q of pulses) {
+      q.x += q.v * sp;
+      const y = fy + (q.lane - (K() - 1) / 2) * gap();
+      const g = ctx.createLinearGradient(q.x - q.len, 0, q.x, 0);
+      g.addColorStop(0, 'rgba(195,241,96,0)'); g.addColorStop(1, `rgba(214,247,143,${q.a})`);
+      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(q.x - q.len, y); ctx.lineTo(q.x, y); ctx.stroke();
+    }
+
+    // reticle: loosens under pressure, snaps shut on lock (with overshoot)
+    const incoming = wave >= 0 ? ss(0, cx - r0, wave) : 0;
+    let k = incoming * 0.22;
+    if (sinceLock >= 0 && sinceLock < 0.6) { const q = sinceLock / 0.6; k = -0.08 * Math.sin(q * Math.PI) * (1 - q); }
+    const r = r0 * (1 + k);
+    // scanning sweep
+    ctx.save(); ctx.translate(cx, fy); ctx.rotate(spin * 2.4);
+    const sg = ctx.createLinearGradient(0, 0, r0, 0);
+    sg.addColorStop(0, 'rgba(43,212,227,0)'); sg.addColorStop(1, 'rgba(43,212,227,0.22)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r0 * 0.9, -0.5, 0); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    // bracket arcs
+    const lockCol = glow > 0 ? `rgba(${Math.round(mix(43, 195, glow))},${Math.round(mix(212, 241, glow))},${Math.round(mix(227, 96, glow))},0.95)` : 'rgba(43,212,227,0.92)';
+    ctx.strokeStyle = lockCol; ctx.lineWidth = 2.4 + glow * 1.2;
+    const rot = spin * 0.6 + incoming * 0.9;
     for (let q = 0; q < 4; q++) {
-      const a0 = q * Math.PI / 2 + 0.2, a1 = (q + 1) * Math.PI / 2 - 0.2;
-      ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+      const a0 = rot + q * Math.PI / 2 + 0.22, a1 = rot + (q + 1) * Math.PI / 2 - 0.22;
+      ctx.beginPath(); ctx.arc(cx, fy, r, a0, a1); ctx.stroke();
     }
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx, cy - r - 16); ctx.lineTo(cx, cy - r + 8);
-    ctx.moveTo(cx, cy + r - 8); ctx.lineTo(cx, cy + r + 16);
+    ctx.moveTo(cx, fy - r - 18); ctx.lineTo(cx, fy - r + 9);
+    ctx.moveTo(cx, fy + r - 9); ctx.lineTo(cx, fy + r + 18);
+    ctx.moveTo(cx - r - 18, fy); ctx.lineTo(cx - r + 9, fy);
+    ctx.moveTo(cx + r - 9, fy); ctx.lineTo(cx + r + 18, fy);
     ctx.stroke();
-    ctx.setLineDash([3, 9]); ctx.lineDashOffset = -t * 0.4;
+    ctx.setLineDash([3, 9]); ctx.lineDashOffset = -spin * 40;
     ctx.strokeStyle = 'rgba(43,212,227,0.35)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(cx, cy, r + 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, fy, r0 + 28, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    const pr = 4 + Math.sin(t * 0.06) * 1.2;
-    ctx.fillStyle = '#C3F160'; ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI * 2); ctx.fill();
+    // lock shockwave
+    if (sinceLock >= 0 && sinceLock < 1.1) {
+      const q = sinceLock / 1.1;
+      ctx.strokeStyle = `rgba(195,241,96,${(0.6 * (1 - q)).toFixed(3)})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, fy, r0 * (1 + q * 1.6), 0, Math.PI * 2); ctx.stroke();
+    }
+    // core
+    const pr2 = 4 + Math.sin(t * 3.6) * 1.2 + glow * 4;
+    ctx.fillStyle = '#C3F160'; ctx.beginPath(); ctx.arc(cx, fy, pr2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(195,241,96,0.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, fy, pr2 + 7 + glow * 6, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   };
-  const loop = () => { if (!running) return; step(); raf = requestAnimationFrame(loop); };
-  const start = () => { if (running || reduce) return; running = true; raf = requestAnimationFrame(loop); };
+  const loop = (now) => {
+    if (!running) return;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    step(dt); raf = requestAnimationFrame(loop);
+  };
+  const start = () => { if (running || reduce) return; running = true; last = 0; raf = requestAnimationFrame(loop); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
+  const still = () => { for (let i = 0; i < 360; i++) step(1 / 60); wave = -1; };
   resize();
-  if (reduce) { for (let i = 0; i < 420; i++) step(); }
-  const fieldRO = new ResizeObserver(() => { const was = running; stop(); resize(); if (reduce) { for (let i = 0; i < 420; i++) step(); } else if (was) start(); });
+  if (reduce) still();
+  // reticle drifts toward the pointer (vertical only, gently)
+  const zone = field.closest('.stage') || wrap;
+  zone.addEventListener('pointermove', (e) => {
+    const r = field.getBoundingClientRect();
+    ty = H / 2 + Math.max(-1, Math.min(1, (e.clientY - r.top - H / 2) / (H / 2))) * H * 0.12;
+  });
+  zone.addEventListener('pointerleave', () => { ty = H / 2; });
+  const fieldRO = new ResizeObserver(() => { const was = running; stop(); resize(); if (reduce) still(); else if (was) start(); });
   fieldRO.observe(field);
   const fieldIO = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())));
   fieldIO.observe(field);

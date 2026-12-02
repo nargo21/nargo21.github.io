@@ -254,6 +254,7 @@ def page_index(lang):
     return f'''{head(lang, 'index')}{header(lang, 'index')}
 <main id="main">
 <section class="hero">
+<div class="stage">
 <div class="wrap hero-top">
 <div class="hero-title"><span class="label">{e(H['label'])}</span><h1 class="h1 hero-slogan" dir="ltr" lang="en" style="margin-top:18px"><span>{e(SLOGAN[0])}</span> <em>{e(SLOGAN[1])}</em></h1></div>
 <div><p class="lead">{e(H['lead'])}</p>
@@ -262,6 +263,7 @@ def page_index(lang):
 </div>
 <div class="field" role="img" aria-label="{a(fs)} → {a(fm)} → {a(fe)}"><canvas></canvas>
 <span class="field-tag s" aria-hidden="true">{e(fs)}</span><span class="field-tag m" aria-hidden="true">{e(fm)}</span><span class="field-tag e" aria-hidden="true">{e(fe)}</span></div>
+</div>
 <div class="marquee" aria-hidden="true"><div>{mq}{mq}</div></div>
 </section>
 <section class="band"><div class="wrap">{sec_head(H['gap_label'], H['gap_h2'], H['gap_lead'])}<div class="stats">{stats}</div></div></section>

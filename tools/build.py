@@ -26,11 +26,15 @@ def abs_url(lang, page):
 REFS = [
     ('Andoh, E. (2026). How psychologists are shaping the high-pressure world of esports. Monitor on Psychology, 57(3). Source for the findings of Smith et al. (2019), Wu et al. (2021), Birch et al. (2024), Poulus, Sharpe et al. (2025) and Young et al. (2026).', 'https://www.apa.org/monitor/2026/04-05/psychologists-shaping-esports'),
     ('Brown, D. J., & Fletcher, D. (2017). Effects of psychological and psychosocial interventions on sport performance: A meta-analysis. Sports Medicine.', 'https://doi.org/10.1007/s40279-016-0552-7'),
+    ('Lee, S., Bonnar, D., Roane, B., Gradisar, M., Dunican, I. C., Lastella, M., Maisey, G., & Suh, S. (2021). Sleep characteristics and mood of professional esports athletes: A multi-national study. International Journal of Environmental Research and Public Health, 18(2), 664.', 'https://doi.org/10.3390/ijerph18020664'),
     ('Leis, O., Sharpe, B. T., Pelikan, V., Fritsch, J., Nicholls, A. R., & Poulus, D. (2024). Stressors and coping strategies in esports: A systematic review. International Review of Sport and Exercise Psychology.', 'https://doi.org/10.1080/1750984X.2024.2386528'),
     ('Lochbaum, M., et al. (2022). Sport psychology and performance meta-analyses: A systematic review of the literature. PLOS ONE.', 'https://doi.org/10.1371/journal.pone.0263408'),
+    ('Manikandan, K., Madduri, K. S., Irby, J., & Coza, A. (2025). Predicting the onset of acute performance decline in esports. Computers in Human Behavior, 168, 108648.', 'https://doi.org/10.1016/j.chb.2025.108648'),
+    ('Monma, T., Matsui, T., Koyama, S., et al. (2026). Prevalence and factors associated with poor subjective sleep quality among electronic sports players: A cross-sectional study. SAGE Open.', 'https://doi.org/10.1177/21582440261420180'),
     ('Pedraza-Ramirez, I., Sharpe, B. T., Behnke, M., Toth, A. J., & Poulus, D. R. (2025). The psychology of esports: Trends, challenges, and future directions. Psychology of Sport and Exercise, 81, 102967.', 'https://eprints.chi.ac.uk/id/eprint/8192/'),
     ('Poulus, D. R., Coulter, T. J., Trotter, M. G., & Polman, R. (2022). Longitudinal analysis of stressors, stress, coping and coping effectiveness in elite esports athletes. Psychology of Sport and Exercise, 60, 102093.', 'https://researchportal.scu.edu.au/esploro/outputs/journalArticle/Longitudinal-analysis-of-stressors-stress-coping/991012976768702368'),
     ('Reinebo, G., Alfonsson, S., Jansson-Fröjmark, M., Rozental, A., & Lundgren, T. (2024). Effects of psychological interventions to enhance athletic performance: A systematic review and meta-analysis. Sports Medicine, 54, 347–373.', 'https://doi.org/10.1007/s40279-023-01931-z'),
+    ('Sanz-Milone, V., Yoshinori, P., & Maculano Esteves, A. (2021). Sleep quality of professional e-Sports athletes (Counter Strike: Global Offensive). International Journal of Esports, 2(2).', 'https://www.ijesports.org/article/45/html'),
     ('Sharpe, B. T., & Birch, P. D. J. Psychology of Esports special issue: A catalyst for change.', 'https://eprints.chi.ac.uk/7898/'),
     ('Sharpe, B. T., Leis, O., Moore, L., Sharpe, A. T. R., Seymour, S., Obine, E. A. C., & Poulus, D. (2024). Reappraisal and mindset interventions on pressurised esport performance. Applied Psychology, 73(4), 2178–2199.', 'https://doi.org/10.1111/apps.12544'),
     ('Trotter, M. G., Obine, E. A. C., & Sharpe, B. T. (2023). Self-regulation, stress appraisal, and esport action performance. Frontiers in Psychology, 14, 1265778.', 'https://doi.org/10.3389/fpsyg.2023.1265778'),
@@ -55,7 +59,9 @@ def pre(lang):
 
 
 def href(from_lang, to_lang, page, frag=''):
-    p = pre(from_lang) + ('' if to_lang == 'en' else to_lang + '/') + page + '.html'
+    d = pre(from_lang) + ('' if to_lang == 'en' else to_lang + '/')
+    # Home pages link to their folder ("./", "../ar/"), never ".../index.html", so each has one clean URL.
+    p = (d or './') if page == 'index' else d + page + '.html'
     return p + (('#' + frag) if frag else '')
 
 
@@ -185,9 +191,9 @@ def footer(lang):
     return f'''<footer class="ftr"><div class="wrap">
 <div class="ftr-top">
 <div><a class="brand" href="{href(lang, lang, 'index')}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a><p>{e(f['blurb'])}</p>{slogan('ftr-slogan')}</div>
-<div><h4>{e(f['h_acad'])}</h4><ul>{acad}</ul></div>
-<div><h4>{e(f['h_prog'])}</h4><ul>{prog}</ul></div>
-<div><h4>{e(f['h_conn'])}</h4><ul>{conn}</ul></div>
+<div><h2>{e(f['h_acad'])}</h2><ul>{acad}</ul></div>
+<div><h2>{e(f['h_prog'])}</h2><ul>{prog}</ul></div>
+<div><h2>{e(f['h_conn'])}</h2><ul>{conn}</ul></div>
 </div>
 <div class="ftr-bot"><span>© <span data-year>2026</span> NARGO MIND. {e(f['rights'])}</span></div>
 </div></footer>
@@ -234,13 +240,32 @@ def page_index(lang):
     fs, fm, fe = H['field']
     mq = ''.join(f'<span>{e(w)}</span>' for w in H['marquee'])
     sep = ',' if lang == 'fr' else '.'
+    # Three cards; each one rotates through every third fact (card 0: facts 0, 3, 6, 9 ...).
     stats = ''
-    for i, st in enumerate(H['stats']):
-        n, p_, suf, txt = st[:4]
-        src = EN['home']['stats'][i][4]
-        shown = n.replace('.', sep)
-        stats += (f'<div class="stat rv d{i}"><b data-count="{n}" data-suf="{a(suf)}" data-sep="{sep}">{e(shown + suf)}</b>'
-                  f'<p>{e(txt)}</p><cite dir="ltr">{e(src)}</cite></div>')
+    for c in range(3):
+        idx = list(range(c, len(H['stats']), 3))
+        slides = ''
+        for j, i in enumerate(idx):
+            n, p_, suf, txt = H['stats'][i][:4]
+            src = EN['home']['stats'][i][4]
+            shown = n.replace('.', sep)
+            slides += (f'<div class="slide{" on" if j == 0 else ""}"{"" if j == 0 else " aria-hidden=true"}>'
+                       f'<b data-count="{n}" data-suf="{a(suf)}" data-sep="{sep}">{e(shown + suf)}</b>'
+                       f'<p>{e(txt)}</p><cite dir="ltr">{e(src)}</cite></div>')
+        k = len(idx)
+        dots = ''.join(f'<button type="button" class="dot{" on" if j == 0 else ""}" aria-label="{a(H["fact_go"].format(j + 1, k))}"{" aria-current=true" if j == 0 else ""}></button>' for j in range(k))
+        stats += (f'<div class="stat rv d{c}" data-rot="{c}" role="group" aria-roledescription="carousel" aria-label="{a(H["gap_label"])} {c + 1}">'
+                  f'<div class="slides">{slides}</div>'
+                  f'<div class="ctrl"><button type="button" class="nav-b prev" aria-label="{a(H["fact_prev"])}">{icon("arrow", "flip back")}</button>'
+                  f'<div class="dots">{dots}</div><span class="cnt" aria-hidden="true"><b>1</b>/{k}</span>'
+                  f'<button type="button" class="nav-b next" aria-label="{a(H["fact_next"])}">{icon("arrow", "flip")}</button></div>'
+                  f'<span class="bar" aria-hidden="true"></span></div>')
+    hint = f'<p class="stats-hint">{icon("swipe")}<span>{e(H["fact_hint"])}</span></p>'
+    feed = ''.join(f'<span>{e(x)}</span>' for x in H['feed'])
+    feed = (f'<div class="feed" role="region" aria-label="{a(H["feed_label"])}"><span class="feed-tag"><i></i>{e(H["feed_label"])}</span>'
+            f'<div class="feed-track"><div><p>{feed}</p><p aria-hidden="true">{feed}</p></div></div>'
+            f'<button class="feed-btn" type="button" aria-pressed="false" aria-label="{a(H["feed_pause"])}" data-pause="{a(H["feed_pause"])}" data-play="{a(H["feed_play"])}">'
+            '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="ic-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="ic-play" d="M5 3l8 5-8 5z"/></svg></button></div>')
     pills = ''.join(f'<div class="card rv d{i % 3}"><div class="ico">{icon(ic)}</div><h3 class="h3">{e(t)}</h3><p>{e(d)}</p></div>'
                     for i, (ic, t, d) in enumerate(H['pillars']))
     aud = ''.join(f'<a class="rv d{i}" href="{href(lang, lang, "programs", k)}"><div class="pic">{AUD_ART[k]}</div>'
@@ -267,7 +292,7 @@ def page_index(lang):
 </div>
 <div class="marquee" aria-hidden="true"><div>{mq}{mq}</div></div>
 </section>
-<section class="band"><div class="wrap">{sec_head(H['gap_label'], H['gap_h2'], H['gap_lead'])}<div class="stats">{stats}</div></div></section>
+<section class="band"><div class="wrap">{sec_head(H['gap_label'], H['gap_h2'], H['gap_lead'])}{hint}<div class="stats">{stats}</div>{feed}</div></section>
 <section class="band alt"><div class="wrap">{sec_head(H['pill_label'], H['pill_h2'])}<div class="grid3">{pills}</div></div></section>
 <section class="band"><div class="wrap">{sec_head(H['aud_label'], H['aud_h2'])}<div class="aud">{aud}</div></div></section>
 <section class="band alt"><div class="wrap">{sec_head(H['how_label'], H['how_h2'])}<div class="steps">{steps}</div>
@@ -293,8 +318,8 @@ def page_programs(lang):
     C, P = LANGS[lang], LANGS[lang]['programs']
     tabs = ''.join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{"true" if i == 0 else "false"}" data-hash="{k}">{e(v)}</button>'
                    for i, (k, v) in enumerate(P['tabs']))
-    panels = ''.join(f'<div class="panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" tabindex="0"><div class="prog">{"".join(pcard(P, it) for it in P["items"][k])}</div></div>'
-                     for k, _ in P['tabs'])
+    panels = ''.join(f'<div class="panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" tabindex="0"><h2 class="sr">{e(v)}</h2><div class="prog">{"".join(pcard(P, it) for it in P["items"][k])}</div></div>'
+                     for k, v in P['tabs'])
     return f'''{head(lang, 'programs')}{header(lang, 'programs')}
 <main id="main">
 {phero(lang, 'programs', P['label'], P['h1'], P['lead'])}

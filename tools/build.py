@@ -55,7 +55,9 @@ def pre(lang):
 
 
 def href(from_lang, to_lang, page, frag=''):
-    p = pre(from_lang) + ('' if to_lang == 'en' else to_lang + '/') + page + '.html'
+    d = pre(from_lang) + ('' if to_lang == 'en' else to_lang + '/')
+    # Home pages link to their folder ("./", "../ar/"), never ".../index.html", so each has one clean URL.
+    p = (d or './') if page == 'index' else d + page + '.html'
     return p + (('#' + frag) if frag else '')
 
 

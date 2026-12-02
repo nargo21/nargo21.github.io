@@ -179,7 +179,6 @@ if (statsBox) {
     };
     c.addEventListener('pointerup', end);
     c.addEventListener('pointercancel', end);
-    c.addEventListener('lostpointercapture', end);
   });
   /* first time the cards appear, nudge them so it is clear they move */
   if (!reduce && 'IntersectionObserver' in window) {

@@ -111,9 +111,9 @@ def head(lang, page):
     C = LANGS[lang]
     title, desc = C['meta'][page]
     p = pre(lang)
-    fonts = 'family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700'
-    if lang == 'ar':
-        fonts += '&family=Readex+Pro:wght@400;500;600;700'
+    # Fonts are self-hosted (@font-face in site.css); preload the ones this page shows first.
+    first = ('readex-pro-arabic', 'readex-pro-latin') if lang == 'ar' else ('inter-latin', 'space-grotesk-latin')
+    fonts = ''.join(f'<link rel="preload" href="{p}assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in first)
     alts = ''.join(f'<link rel="alternate" hreflang="{l}" href="{abs_url(l, page)}">' for l in LANGS)
     alts += f'<link rel="alternate" hreflang="x-default" href="{abs_url("en", page)}"><link rel="canonical" href="{abs_url(lang, page)}"><meta property="og:url" content="{abs_url(lang, page)}">'
     return f'''<!DOCTYPE html>
@@ -140,9 +140,7 @@ def head(lang, page):
 <link rel="icon" href="{p}assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{p}apple-touch-icon.png">
 <link rel="manifest" href="{p}site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?{fonts}&display=swap">
+{fonts}
 <link rel="stylesheet" href="{p}assets/css/site.css?v={ver('assets/css/site.css')}">
 </head>
 <body>

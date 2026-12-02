@@ -112,6 +112,8 @@ python3 -m http.server 8000     # preview at http://localhost:8000/
 
 Deploy: push to `main`; GitHub Pages serves the repo root at https://nargo21.github.io/ **(guess: Pages source is `main` / root)**. Commit the regenerated HTML together with the source change.
 
+Previews: Vercel is connected only for preview links. `vercel.json` serves the committed HTML with no build step and sends `X-Robots-Tag: noindex` so Vercel URLs never get indexed. Every pull request gets a Vercel preview link; production stays on GitHub Pages. Don't add the custom domain or production DNS to Vercel without the owner's approval.
+
 Before committing, check the build prints `built 21 pages`, and look at the changed page in EN, AR and FR (especially RTL layout on mobile width). Don't commit `tools/__pycache__/`.
 
 ## Don't

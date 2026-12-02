@@ -100,6 +100,11 @@ def head(lang, page):
 <meta property="og:title" content="{a(title)}">
 <meta property="og:description" content="{a(desc)}">
 <meta property="og:locale" content="{LOCALE[lang]}">
+<meta property="og:image" content="{SITE}assets/img/og-{lang}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NARGO MIND: Train the Mind. Elevate the Game.">
+<meta name="twitter:card" content="summary_large_image">
 {alts}
 <link rel="icon" href="{p}assets/img/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -419,6 +424,23 @@ def check_parity():
         assert len(EN['home']['finds']) == len(LANGS[l]['home']['finds'])
 
 
+def sitemap():
+    """sitemap.xml with every page in every language, each listing its translations."""
+    urls = ''
+    for page in PAGES:
+        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{abs_url(l, page)}"/>' for l in LANGS)
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{abs_url("en", page)}"/>'
+        for lang in LANGS:
+            urls += f'<url><loc>{abs_url(lang, page)}</loc>{alts}</url>\n'
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            f'{urls}</urlset>\n')
+
+
+def robots():
+    return f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n'
+
+
 if __name__ == '__main__':
     check_parity()
     for lang in LANGS:
@@ -427,4 +449,7 @@ if __name__ == '__main__':
         for p in PAGES:
             with open(os.path.join(d, p + '.html'), 'w', encoding='utf-8') as fh:
                 fh.write(BUILDERS[p](lang))
-    print('built', len(LANGS) * len(PAGES), 'pages')
+    for name, body in (('sitemap.xml', sitemap()), ('robots.txt', robots())):
+        with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
+            fh.write(body)
+    print('built', len(LANGS) * len(PAGES), 'pages + sitemap.xml, robots.txt')

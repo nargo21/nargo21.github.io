@@ -187,9 +187,9 @@ def footer(lang):
     return f'''<footer class="ftr"><div class="wrap">
 <div class="ftr-top">
 <div><a class="brand" href="{href(lang, lang, 'index')}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a><p>{e(f['blurb'])}</p>{slogan('ftr-slogan')}</div>
-<div><h4>{e(f['h_acad'])}</h4><ul>{acad}</ul></div>
-<div><h4>{e(f['h_prog'])}</h4><ul>{prog}</ul></div>
-<div><h4>{e(f['h_conn'])}</h4><ul>{conn}</ul></div>
+<div><h2>{e(f['h_acad'])}</h2><ul>{acad}</ul></div>
+<div><h2>{e(f['h_prog'])}</h2><ul>{prog}</ul></div>
+<div><h2>{e(f['h_conn'])}</h2><ul>{conn}</ul></div>
 </div>
 <div class="ftr-bot"><span>© <span data-year>2026</span> NARGO MIND. {e(f['rights'])}</span></div>
 </div></footer>
@@ -295,8 +295,8 @@ def page_programs(lang):
     C, P = LANGS[lang], LANGS[lang]['programs']
     tabs = ''.join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{"true" if i == 0 else "false"}" data-hash="{k}">{e(v)}</button>'
                    for i, (k, v) in enumerate(P['tabs']))
-    panels = ''.join(f'<div class="panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" tabindex="0"><div class="prog">{"".join(pcard(P, it) for it in P["items"][k])}</div></div>'
-                     for k, _ in P['tabs'])
+    panels = ''.join(f'<div class="panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" tabindex="0"><h2 class="sr">{e(v)}</h2><div class="prog">{"".join(pcard(P, it) for it in P["items"][k])}</div></div>'
+                     for k, v in P['tabs'])
     return f'''{head(lang, 'programs')}{header(lang, 'programs')}
 <main id="main">
 {phero(lang, 'programs', P['label'], P['h1'], P['lead'])}

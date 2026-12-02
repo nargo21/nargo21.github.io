@@ -57,6 +57,28 @@ if (drawer && menuBtn) {
   drawer.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', close));
 }
 
+/* motion pack: prepared before reveal so the first frame is already in its start state */
+if (!reduce) {
+  /* headings rise word by word (split on spaces only, so Arabic letters stay joined) */
+  document.querySelectorAll('.sec-head h2, .phero h1').forEach((h) => {
+    if (h.querySelector('*')) return;
+    const words = h.textContent.trim().split(/\s+/);
+    h.textContent = '';
+    words.forEach((w, i) => {
+      const s = document.createElement('span');
+      s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w;
+      h.append(s, i < words.length - 1 ? ' ' : '');
+    });
+    h.classList.add('wr');
+    if (!h.closest('.rv')) h.classList.add('rv');
+  });
+  /* icons draw themselves in when their card appears */
+  document.querySelectorAll('.card .ico svg, .step .dot svg, .phase .dot svg').forEach((svg) => {
+    svg.querySelectorAll('path,circle,rect,line,polyline').forEach((p) => p.setAttribute('pathLength', '100'));
+    svg.classList.add('js-draw');
+  });
+}
+
 /* reveal on scroll */
 const rvs = document.querySelectorAll('.rv');
 if (reduce || !('IntersectionObserver' in window)) rvs.forEach((el) => el.classList.add('in'));
@@ -447,5 +469,39 @@ if (field) {
   const fieldIO = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())));
   fieldIO.observe(field);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+}
+
+/* motion pack: scroll progress, card spotlight, method line */
+if (!reduce) {
+  const bar = document.createElement('div');
+  bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.prepend(bar);
+  const steps = document.querySelector('.steps');
+  const stepEls = steps ? [...steps.querySelectorAll('.step')] : [];
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty('--sp', max > 0 ? Math.min(1, scrollY / max) : 0);
+    if (steps) {
+      const r = steps.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (innerHeight * 0.75 - r.top) / (r.height + innerHeight * 0.25)));
+      steps.style.setProperty('--fp', p.toFixed(3));
+      stepEls.forEach((el, i) => el.classList.toggle('lit', p >= (stepEls.length > 1 ? i / (stepEls.length - 1) : 0) - 0.02));
+    }
+  };
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', req);
+  frame();
+  if (matchMedia('(hover: hover)').matches) {
+    document.addEventListener('pointermove', (ev) => {
+      const c = ev.target.closest && ev.target.closest('.card,.stat,.pcard,.aud a');
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+    }, { passive: true });
+  }
 }
 }

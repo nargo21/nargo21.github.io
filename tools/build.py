@@ -100,6 +100,11 @@ def head(lang, page):
 <meta property="og:title" content="{a(title)}">
 <meta property="og:description" content="{a(desc)}">
 <meta property="og:locale" content="{LOCALE[lang]}">
+<meta property="og:image" content="{SITE}assets/img/og-{lang}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NARGO MIND: Train the Mind. Elevate the Game.">
+<meta name="twitter:card" content="summary_large_image">
 {alts}
 <link rel="icon" href="{p}assets/img/logo-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">

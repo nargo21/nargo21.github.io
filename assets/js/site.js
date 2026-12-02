@@ -149,7 +149,7 @@ if (field) {
   const wrap = field.parentElement;
   const tagM = wrap.querySelector('.field-tag.m');
   const ctx = field.getContext('2d');
-  let W = 0, H = 0, dpr = 1, parts = [], pulses = [], running = false, raf = 0;
+  let W = 0, H = 0, dpr = 1, parts = [], dots = [], pulses = [], running = false, raf = 0;
   let t = 0, last = 0, fy = 0, ty = 0, wave = -1, lockAt = -9, nextWave = 2.2, spin = 0;
   const K = () => (W < 600 ? 7 : 11);
   const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -158,9 +158,11 @@ if (field) {
   const fx = () => W * fxr;
   const R = () => Math.min(H * 0.27, 128);
   const gap = () => (R() * 0.9) / (K() - 1);
+  const E = 5;
+  const laneY = (j) => fy + (j - (E - 1) / 2) * (R() * 0.9) / (E - 1);
   const spawn = (x) => ({
     x, lane: (Math.random() * K()) | 0, ph: Math.random() * 6.28, f: 0.6 + Math.random() * 1.6,
-    a: 0.4 + Math.random() * 0.9, v: 0.7 + Math.random() * 1.2, px: null, py: null, o: (Math.random() - 0.5),
+    a: 0.5 + Math.random() * 0.6, al: 0.25 + Math.random() * 0.35, o: (Math.random() - 0.5),
   });
   const resize = () => {
     const r = field.getBoundingClientRect();
@@ -169,8 +171,9 @@ if (field) {
     field.width = Math.round(W * dpr); field.height = Math.round(H * dpr);
     fxr = parseFloat(getComputedStyle(wrap).getPropertyValue('--fx')) || (W < 600 ? 0.6 : 0.56);
     fy = ty = H / 2;
-    const N = Math.round(Math.min(420, Math.max(140, W * H / 2300)));
-    parts = Array.from({ length: N }, () => spawn(Math.random() * W));
+    const N = W < 600 ? 16 : 30;
+    parts = Array.from({ length: N }, () => spawn(0));
+    dots = Array.from({ length: N * 2 }, () => ({ x: Math.random() * W * 0.5, v: 1.4 + Math.random() * 0.8, p: parts[(Math.random() * N) | 0] }));
     pulses = [];
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#070B14'; ctx.fillRect(0, 0, W, H);
@@ -187,14 +190,14 @@ if (field) {
     const cx = fx(), s = ss(cx - W * 0.24, cx - R() * 0.2, x);
     const lane = fy + (p.lane - (K() - 1) / 2) * gap();
     const pr = press(x);
-    const spread = (lane - fy) * mix(2.6, 1, s) + p.o * H * 0.55 * (1 - s);
-    const wob = Math.sin(t * 1.3 * p.f + p.ph + x * 0.012) * H * 0.17 * p.a * (1 - s) * (1 + pr * 1.8);
-    const jit = pr * (1 - s) * (Math.random() - 0.5) * H * 0.06;
-    return lane + (spread - (lane - fy)) + wob + jit;
+    const spread = (lane - fy) * mix(2.6, 1, s) + p.o * H * 0.4 * (1 - s);
+    const wob = Math.sin(t * 0.55 * p.f + p.ph + x * 0.007) * H * 0.1 * p.a * (1 - s) * (1 + pr * 1.1);
+    const c = ss(cx - R() * 0.95, cx - 6, x);
+    return mix(fy + spread + wob, fy, c);
   };
   const lock = () => {
     lockAt = t; wave = -1;
-    for (let i = 0; i < K(); i++) pulses.push({ lane: i, x: fx() + R() * 0.6, v: 5 + Math.random() * 5, len: 40 + Math.random() * 60, a: 1 });
+    for (let j = 0; j < E; j++) pulses.push({ lane: j, x: fx() + R() * 1.25, v: 2.6 + Math.random() * 0.8 });
     if (tagM) { tagM.classList.remove('lock'); void tagM.offsetWidth; tagM.classList.add('lock'); }
   };
   const step = (dt) => {
@@ -205,7 +208,7 @@ if (field) {
     if (wave < 0 && t > nextWave && t - lockAt > 1.5) wave = 0;
     if (wave >= 0) { wave += dt * W * 0.55; if (wave >= cx - r0) { lock(); nextWave = t + 5 + Math.random() * 2; } }
 
-    ctx.fillStyle = 'rgba(7,11,20,0.17)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#070B14'; ctx.fillRect(0, 0, W, H);
     ctx.save();
     if (rtl) { ctx.translate(W, 0); ctx.scale(-1, 1); }
     const sinceLock = t - lockAt;
@@ -217,45 +220,50 @@ if (field) {
       ctx.beginPath(); ctx.moveTo(wave, 0); ctx.quadraticCurveTo(wave + 40, fy, wave, H); ctx.stroke();
     }
 
-    // noise trails
-    ctx.lineWidth = 1.3; ctx.lineCap = 'round';
-    const sp = Math.max(0.8, W / 1100) * dt * 60;
+    // noise: smooth strands that wave freely, then settle into the reticle
+    const xe = cx - 6;
+    const sg0 = ctx.createLinearGradient(0, 0, xe, 0);
+    sg0.addColorStop(0, 'rgba(150,170,185,0)'); sg0.addColorStop(0.35, 'rgba(150,170,185,0.5)');
+    sg0.addColorStop(0.8, 'rgba(120,200,215,0.8)'); sg0.addColorStop(1, 'rgba(43,212,227,1)');
+    ctx.strokeStyle = sg0; ctx.lineWidth = 1; ctx.lineJoin = 'round';
     for (const p of parts) {
-      const pr = press(p.x);
-      p.x += p.v * sp * (1 + pr * 0.8);
-      if (p.x > cx - r0 * 0.15) { Object.assign(p, spawn(-10 - Math.random() * 60)); continue; }
-      const y = yOf(p, p.x);
-      if (p.px !== null && p.x > p.px) {
-        const s = ss(cx - W * 0.12, cx - r0 * 0.2, p.x);
-        const w = pr * (1 - s);
-        ctx.strokeStyle = `rgba(${Math.round(mix(150, 43, s) + w * 90)},${Math.round(mix(170, 212, s) + w * 70)},${Math.round(mix(185, 227, s) + w * 60)},${(0.42 + 0.35 * s + w * 0.25).toFixed(3)})`;
-        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, y); ctx.stroke();
-      }
-      p.px = p.x; p.py = y;
+      ctx.globalAlpha = p.al;
+      ctx.beginPath();
+      for (let x = 0; x <= xe; x += 7) { const y = yOf(p, x); if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // travelling sparks show the direction of flow
+    const sp = Math.max(0.8, W / 1100) * dt * 60;
+    for (const d of dots) {
+      d.x += d.v * sp * (1 + press(d.x) * 0.4);
+      if (d.x > xe) { d.x = -Math.random() * W * 0.3; d.p = parts[(Math.random() * parts.length) | 0]; }
+      if (d.x < 0) continue;
+      const k = d.x / xe;
+      ctx.fillStyle = `rgba(234,245,248,${(0.15 + 0.6 * k).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(d.x, yOf(d.p, d.x), 1.3, 0, Math.PI * 2); ctx.fill();
     }
 
-    // keep the reticle crisp: clear its area each frame, fading softly at the edge
-    const cg = ctx.createRadialGradient(cx, fy, r0 * 0.8, cx, fy, r0 * 1.5);
-    cg.addColorStop(0, 'rgba(7,11,20,0)'); cg.addColorStop(0.12, 'rgba(7,11,20,1)');
-    cg.addColorStop(0.57, 'rgba(7,11,20,1)'); cg.addColorStop(1, 'rgba(7,11,20,0)');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, fy, r0 * 1.5, 0, Math.PI * 2); ctx.fill();
-
-    // clean exit lanes
-    for (let i = 0; i < K(); i++) {
-      const y = fy + (i - (K() - 1) / 2) * gap();
-      ctx.strokeStyle = `rgba(195,241,96,${(0.22 + 0.25 * glow).toFixed(3)})`; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(cx + r0 * 0.6, y); ctx.lineTo(W, y); ctx.stroke();
+    // clean exit lines: few, thin, short, fading out
+    const ex0 = cx + r0 * 1.05, exL = Math.max(40, Math.min(W - ex0 - 6, r0 * 1.8));
+    const eg = ctx.createLinearGradient(cx, 0, ex0 + exL, 0);
+    eg.addColorStop(0, `rgba(195,241,96,${(0.55 + 0.35 * glow).toFixed(3)})`);
+    eg.addColorStop(0.45, `rgba(195,241,96,${(0.4 + 0.4 * glow).toFixed(3)})`); eg.addColorStop(1, 'rgba(195,241,96,0)');
+    ctx.strokeStyle = eg; ctx.lineWidth = 1;
+    for (let j = 0; j < E; j++) {
+      const y = laneY(j);
+      ctx.beginPath(); ctx.moveTo(cx + 6, fy);
+      ctx.bezierCurveTo(cx + r0 * 0.45, fy, cx + r0 * 0.55, y, ex0, y);
+      ctx.lineTo(ex0 + exL, y); ctx.stroke();
     }
-    // signal pulses travelling along the lanes
-    if (Math.random() < dt * 2.2) pulses.push({ lane: (Math.random() * K()) | 0, x: cx + r0 * 0.6, v: 3 + Math.random() * 3, len: 24 + Math.random() * 40, a: 0.8 });
-    ctx.lineWidth = 2.4;
-    pulses = pulses.filter((q) => q.x - q.len < W);
+    // small signal pulses gliding out along them
+    if (Math.random() < dt * 1.2) pulses.push({ lane: (Math.random() * E) | 0, x: ex0, v: 1.6 + Math.random() * 1.2 });
+    pulses = pulses.filter((q) => q.x < ex0 + exL);
     for (const q of pulses) {
       q.x += q.v * sp;
-      const y = fy + (q.lane - (K() - 1) / 2) * gap();
-      const g = ctx.createLinearGradient(q.x - q.len, 0, q.x, 0);
-      g.addColorStop(0, 'rgba(195,241,96,0)'); g.addColorStop(1, `rgba(214,247,143,${q.a})`);
-      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(q.x - q.len, y); ctx.lineTo(q.x, y); ctx.stroke();
+      const k = (q.x - ex0) / exL, y = laneY(q.lane);
+      ctx.fillStyle = `rgba(214,247,143,${(0.9 * (1 - k)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(q.x, y, 1.8, 0, Math.PI * 2); ctx.fill();
     }
 
     // reticle: loosens under pressure, snaps shut on lock (with overshoot)

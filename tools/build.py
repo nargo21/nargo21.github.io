@@ -14,7 +14,7 @@ PAGES = ['index', 'programs', 'method', 'science', 'academy', 'faq', 'contact']
 NAV = ['index', 'programs', 'method', 'science', 'academy', 'faq', 'contact']
 
 WA, WA_TXT = 'https://wa.me/962775581470', '+962 77 558 1470'
-MAIL = 'hassanaljunaidy21@gmail.com'
+MAIL = 'nargomind@gmail.com'
 IG, IG_TXT = 'https://www.instagram.com/hasan21ju/', '@hasan21ju'
 LI = 'https://www.linkedin.com/in/hassan-aljuneidi-44489835b/'
 SITE = 'https://nargo21.github.io/'

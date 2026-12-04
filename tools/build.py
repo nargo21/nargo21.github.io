@@ -107,6 +107,16 @@ def schema(lang, page):
                       'description': C['meta']['programs'][1], 'provider': org,
                       'url': abs_url(lang, 'programs'), 'availableChannel': {'@type': 'ServiceChannel', 'serviceUrl': WA},
                       'areaServed': 'Worldwide', 'inLanguage': lang})
+    if page != 'index':
+        nav = C['nav']
+        graph.append({'@type': 'BreadcrumbList', '@id': abs_url(lang, page) + '#breadcrumb', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': nav['index'], 'item': abs_url(lang, 'index')},
+            {'@type': 'ListItem', 'position': 2, 'name': nav[page], 'item': abs_url(lang, page)}]})
+        graph[2]['breadcrumb'] = {'@id': abs_url(lang, page) + '#breadcrumb'}
+    if page == 'faq':
+        graph[2]['@type'] = ['WebPage', 'FAQPage']
+        graph[2]['mainEntity'] = [{'@type': 'Question', 'name': q,
+                                   'acceptedAnswer': {'@type': 'Answer', 'text': ans}} for q, ans in C['faq']['items']]
     data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
     return '<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>'
 

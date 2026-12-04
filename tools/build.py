@@ -27,6 +27,8 @@ def abs_url(lang, page):
 REFS = [
     ('Andoh, E. (2026). How psychologists are shaping the high-pressure world of esports. Monitor on Psychology, 57(3). Source for the findings of Smith et al. (2019), Wu et al. (2021), Birch et al. (2024), Poulus, Sharpe et al. (2025) and Young et al. (2026).', 'https://www.apa.org/monitor/2026/04-05/psychologists-shaping-esports'),
     ('Brown, D. J., & Fletcher, D. (2017). Effects of psychological and psychosocial interventions on sport performance: A meta-analysis. Sports Medicine.', 'https://doi.org/10.1007/s40279-016-0552-7'),
+    ('Goulart, J. B., Aitken, L. S., Siddiqui, S., Cuevas, M., Cardenas, J., Beathard, K. M., & Riechman, S. E. (2023). Nutrition, lifestyle, and cognitive performance in esport athletes. Frontiers in Nutrition, 10, 1120303.', 'https://doi.org/10.3389/fnut.2023.1120303'),
+    ('Lane, A. M., Totterdell, P., MacDonald, I., Devonport, T. J., Friesen, A. P., Beedie, C. J., Stanley, D., & Nevill, A. (2016). Brief online training enhances competitive performance: Findings of the BBC Lab UK psychological skills intervention study. Frontiers in Psychology, 7, 413.', 'https://doi.org/10.3389/fpsyg.2016.00413'),
     ('Lee, S., Bonnar, D., Roane, B., Gradisar, M., Dunican, I. C., Lastella, M., Maisey, G., & Suh, S. (2021). Sleep characteristics and mood of professional esports athletes: A multi-national study. International Journal of Environmental Research and Public Health, 18(2), 664.', 'https://doi.org/10.3390/ijerph18020664'),
     ('Leis, O., Sharpe, B. T., Pelikan, V., Fritsch, J., Nicholls, A. R., & Poulus, D. (2024). Stressors and coping strategies in esports: A systematic review. International Review of Sport and Exercise Psychology.', 'https://doi.org/10.1080/1750984X.2024.2386528'),
     ('Lochbaum, M., et al. (2022). Sport psychology and performance meta-analyses: A systematic review of the literature. PLOS ONE.', 'https://doi.org/10.1371/journal.pone.0263408'),
@@ -38,6 +40,7 @@ REFS = [
     ('Sanz-Milone, V., Yoshinori, P., & Maculano Esteves, A. (2021). Sleep quality of professional e-Sports athletes (Counter Strike: Global Offensive). International Journal of Esports, 2(2).', 'https://www.ijesports.org/article/45/html'),
     ('Sharpe, B. T., & Birch, P. D. J. Psychology of Esports special issue: A catalyst for change.', 'https://eprints.chi.ac.uk/7898/'),
     ('Sharpe, B. T., Leis, O., Moore, L., Sharpe, A. T. R., Seymour, S., Obine, E. A. C., & Poulus, D. (2024). Reappraisal and mindset interventions on pressurised esport performance. Applied Psychology, 73(4), 2178–2199.', 'https://doi.org/10.1111/apps.12544'),
+    ('Tholl, C., Soffner, M., & Froböse, I. (2024). How strenuous is esports? Perceived physical exertion and physical state during competitive video gaming. Frontiers in Sports and Active Living, 6, 1370485.', 'https://doi.org/10.3389/fspor.2024.1370485'),
     ('Trotter, M. G., Obine, E. A. C., & Sharpe, B. T. (2023). Self-regulation, stress appraisal, and esport action performance. Frontiers in Psychology, 14, 1265778.', 'https://doi.org/10.3389/fpsyg.2023.1265778'),
     ('Wang, W., Schweickle, M. J., Arnold, E. R., & Vella, S. A. (2025). Psychological interventions to improve elite athlete mental wellbeing: A systematic review and meta-analysis. Sports Medicine, 55, 877–897.', 'https://doi.org/10.1007/s40279-024-02173-3'),
 ]

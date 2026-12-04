@@ -16,6 +16,7 @@ NAV = ['index', 'programs', 'method', 'science', 'academy', 'faq', 'contact']
 WA, WA_TXT = 'https://wa.me/962775581470', '+962 77 558 1470'
 MAIL = 'nargomind@gmail.com'
 IG, IG_TXT = 'https://www.instagram.com/nargo.mind/', '@nargo.mind'
+TT, TT_TXT = 'https://www.tiktok.com/@nargo.mind', '@nargo.mind'
 LI = 'https://www.linkedin.com/in/hassan-aljuneidi-44489835b/'
 SITE = 'https://nargo21.github.io/'
 
@@ -92,7 +93,7 @@ def schema(lang, page):
         {'@type': 'Organization', '@id': SITE + '#org', 'name': 'NARGO MIND', 'url': SITE,
          'logo': {'@type': 'ImageObject', 'url': SITE + 'assets/img/logo-512.png', 'width': 512, 'height': 512},
          'image': SITE + 'assets/img/og.jpg', 'slogan': ' '.join(SLOGAN),
-         'description': C['meta']['index'][1], 'sameAs': [IG, LI],
+         'description': C['meta']['index'][1], 'sameAs': [IG, TT, LI],
          'contactPoint': {'@type': 'ContactPoint', 'contactType': 'customer service', 'url': WA,
                           'availableLanguage': ['English', 'Arabic', 'French']}},
         {'@type': 'WebSite', '@id': SITE + '#website', 'url': SITE, 'name': 'NARGO MIND',
@@ -187,7 +188,7 @@ def footer(lang):
     prog = ''.join(f'<li><a href="{href(lang, lang, "programs", k)}">{e(v)}</a></li>' for k, v in tabs)
     ch = C['contact']['ch']
     conn = (f'<li>{ext(WA, e(ch["wa"]))}</li><li><a href="mailto:{MAIL}">{e(ch["mail"])}</a></li>'
-            f'<li>{ext(IG, e(ch["ig"]))}</li><li>{ext(LI, e(ch["li"]))}</li>')
+            f'<li>{ext(IG, e(ch["ig"]))}</li><li>{ext(TT, e(ch["tt"]))}</li><li>{ext(LI, e(ch["li"]))}</li>')
     return f'''<footer class="ftr"><div class="wrap">
 <div class="ftr-top">
 <div><a class="brand" href="{href(lang, lang, 'index')}">{MARK}<b dir="ltr">NARGO <span>MIND</span></b></a><p>{e(f['blurb'])}</p>{slogan('ftr-slogan')}</div>
@@ -441,6 +442,7 @@ def page_contact(lang):
     cards = (card('main', 'chat', ch['wa'], WA_TXT, WA, icon('ext', 'flip'), K['rec'])
              + card('', 'mail', ch['mail'], MAIL, f'mailto:{MAIL}', f'<button class="copy" type="button" data-copy="{MAIL}" data-done="{a(ui["copied"])}">{e(ui["copy"])}</button>')
              + card('', 'insta', ch['ig'], IG_TXT, IG, icon('ext', 'flip'))
+             + card('', 'tiktok', ch['tt'], TT_TXT, TT, icon('ext', 'flip'))
              + card('', 'linkedin', ch['li'], K['li_v'], LI, icon('ext', 'flip')))
     inc = ''.join(f'<li>{icon("check")}<span>{e(x)}</span></li>' for x in K['inc'])
     return f'''{head(lang, 'contact')}{header(lang, 'contact')}

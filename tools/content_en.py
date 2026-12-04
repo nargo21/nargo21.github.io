@@ -229,7 +229,7 @@ C = {
 'contact': {
   'label': 'Contact', 'h1': 'Let’s talk about your game',
   'lead': 'The quickest way to reach us is WhatsApp. Email, Instagram and LinkedIn work too.',
-  'ch': {'wa': 'WhatsApp', 'mail': 'Email', 'ig': 'Instagram', 'li': 'LinkedIn'},
+  'ch': {'wa': 'WhatsApp', 'mail': 'Email', 'ig': 'Instagram', 'tt': 'TikTok', 'li': 'LinkedIn'},
   'rec': 'Recommended',
   'li_v': 'View profile',
   'inc_h': 'What to include in your first message',

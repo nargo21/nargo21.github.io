@@ -229,7 +229,7 @@ C = {
 'contact': {
   'label': 'Contact', 'h1': 'Parlons de votre jeu',
   'lead': 'Le plus rapide pour nous joindre est WhatsApp. L’e-mail, Instagram et LinkedIn fonctionnent aussi.',
-  'ch': {'wa': 'WhatsApp', 'mail': 'E-mail', 'ig': 'Instagram', 'li': 'LinkedIn'},
+  'ch': {'wa': 'WhatsApp', 'mail': 'E-mail', 'ig': 'Instagram', 'tt': 'TikTok', 'li': 'LinkedIn'},
   'rec': 'Recommandé',
   'li_v': 'Voir le profil',
   'inc_h': 'Que mettre dans votre premier message',
